@@ -1,0 +1,80 @@
+{
+  "levelId": 44,
+  "title": "曲径通幽",
+  "chapter": 11,
+  "gridSize": {
+    "cols": 10,
+    "rows": 7
+  },
+  "emitters": [
+    {
+      "x": 9,
+      "y": 5,
+      "angle": 180,
+      "color": 2
+    }
+  ],
+  "targets": [
+    {
+      "x": 4,
+      "y": 0,
+      "requiredColor": 2
+    }
+  ],
+  "walls": [
+    {
+      "x": 3,
+      "y": 5
+    },
+    {
+      "x": 5,
+      "y": 5
+    },
+    {
+      "x": 2,
+      "y": 1
+    },
+    {
+      "x": 1,
+      "y": 6
+    },
+    {
+      "x": 7,
+      "y": 4
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 3
+    }
+  ],
+  "starParts": 3,
+  "newColorMoment": [],
+  "hints": [
+    {
+      "type": "highlightInventory",
+      "item": "mirror"
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 6,
+      "y": 5,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 6,
+      "y": 2,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 4,
+      "y": 2,
+      "angle": 45
+    }
+  ]
+}

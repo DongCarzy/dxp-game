@@ -1,0 +1,98 @@
+{
+  "levelId": 30,
+  "title": "汇流成川",
+  "chapter": 8,
+  "gridSize": {
+    "cols": 10,
+    "rows": 7
+  },
+  "emitters": [
+    {
+      "x": 0,
+      "y": 3,
+      "angle": 0,
+      "color": 1
+    },
+    {
+      "x": 6,
+      "y": 0,
+      "angle": 90,
+      "color": 2
+    },
+    {
+      "x": 5,
+      "y": 6,
+      "angle": 270,
+      "color": 4
+    }
+  ],
+  "targets": [
+    {
+      "x": 8,
+      "y": 3,
+      "requiredColor": 7
+    }
+  ],
+  "walls": [
+    {
+      "x": 4,
+      "y": 4
+    },
+    {
+      "x": 5,
+      "y": 4
+    },
+    {
+      "x": 0,
+      "y": 5
+    },
+    {
+      "x": 6,
+      "y": 2
+    },
+    {
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 4
+    }
+  ],
+  "starParts": 4,
+  "newColorMoment": [],
+  "hints": [
+    {
+      "type": "highlightInventory",
+      "item": "mirror"
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 6,
+      "y": 1,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 8,
+      "y": 1,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 5,
+      "y": 5,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 8,
+      "y": 5,
+      "angle": 135
+    }
+  ]
+}

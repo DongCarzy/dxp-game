@@ -1,0 +1,110 @@
+{
+  "levelId": 90,
+  "title": "光的终极考验",
+  "chapter": 23,
+  "gridSize": {
+    "cols": 10,
+    "rows": 7
+  },
+  "emitters": [
+    {
+      "x": 0,
+      "y": 4,
+      "angle": 0,
+      "color": 6
+    }
+  ],
+  "targets": [
+    {
+      "x": 5,
+      "y": 6,
+      "requiredColor": 2
+    },
+    {
+      "x": 4,
+      "y": 4,
+      "requiredColor": 4
+    }
+  ],
+  "walls": [
+    {
+      "x": 7,
+      "y": 4
+    },
+    {
+      "x": 4,
+      "y": 1
+    },
+    {
+      "x": 2,
+      "y": 1
+    },
+    {
+      "x": 7,
+      "y": 2
+    },
+    {
+      "x": 9,
+      "y": 4
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "color": 2
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "color": 4
+    }
+  ],
+  "starParts": 4,
+  "newColorMoment": [
+    2,
+    4
+  ],
+  "hints": [
+    {
+      "type": "highlightInventory",
+      "item": "splitter"
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 2,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "type": "mirror",
+      "x": 2,
+      "y": 6,
+      "angle": 45
+    },
+    {
+      "type": "filter",
+      "x": 4,
+      "y": 6,
+      "angle": 0,
+      "color": 2
+    },
+    {
+      "type": "filter",
+      "x": 3,
+      "y": 4,
+      "angle": 0,
+      "color": 4
+    }
+  ]
+}

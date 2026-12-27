@@ -1,0 +1,110 @@
+{
+  "levelId": 94,
+  "title": "分解再汇合 · 续",
+  "chapter": 24,
+  "gridSize": {
+    "cols": 10,
+    "rows": 7
+  },
+  "emitters": [
+    {
+      "x": 0,
+      "y": 4,
+      "angle": 0,
+      "color": 3
+    }
+  ],
+  "targets": [
+    {
+      "x": 4,
+      "y": 6,
+      "requiredColor": 1
+    },
+    {
+      "x": 4,
+      "y": 4,
+      "requiredColor": 2
+    }
+  ],
+  "walls": [
+    {
+      "x": 7,
+      "y": 4
+    },
+    {
+      "x": 5,
+      "y": 5
+    },
+    {
+      "x": 5,
+      "y": 1
+    },
+    {
+      "x": 4,
+      "y": 5
+    },
+    {
+      "x": 8,
+      "y": 3
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "color": 1
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "color": 2
+    }
+  ],
+  "starParts": 4,
+  "newColorMoment": [
+    1,
+    2
+  ],
+  "hints": [
+    {
+      "type": "highlightInventory",
+      "item": "splitter"
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 2,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "type": "mirror",
+      "x": 2,
+      "y": 6,
+      "angle": 45
+    },
+    {
+      "type": "filter",
+      "x": 3,
+      "y": 6,
+      "angle": 0,
+      "color": 1
+    },
+    {
+      "type": "filter",
+      "x": 3,
+      "y": 4,
+      "angle": 0,
+      "color": 2
+    }
+  ]
+}

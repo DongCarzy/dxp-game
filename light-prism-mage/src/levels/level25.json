@@ -1,0 +1,90 @@
+{
+  "levelId": 25,
+  "title": "一束变多束",
+  "chapter": 7,
+  "gridSize": {
+    "cols": 10,
+    "rows": 7
+  },
+  "emitters": [
+    {
+      "x": 0,
+      "y": 3,
+      "angle": 0,
+      "color": 2
+    }
+  ],
+  "targets": [
+    {
+      "x": 2,
+      "y": 5,
+      "requiredColor": 2
+    },
+    {
+      "x": 5,
+      "y": 4,
+      "requiredColor": 2
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "requiredColor": 2
+    }
+  ],
+  "walls": [
+    {
+      "x": 7,
+      "y": 3
+    },
+    {
+      "x": 0,
+      "y": 4
+    },
+    {
+      "x": 4,
+      "y": 2
+    },
+    {
+      "x": 8,
+      "y": 3
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 2
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    }
+  ],
+  "starParts": 3,
+  "newColorMoment": [],
+  "hints": [
+    {
+      "type": "highlightInventory",
+      "item": "splitter"
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 2,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "splitter",
+      "x": 4,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "mirror",
+      "x": 4,
+      "y": 4,
+      "angle": 45
+    }
+  ]
+}

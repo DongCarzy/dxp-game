@@ -47,7 +47,6 @@ export class PlaySession {
     this.starSoundIdx = 0;
     this.inventoryRects = [];
     this.trail = []; // 光束颜色历史(用于新颜色判定)
-    this.sandbox = this.scene.sandbox;
     this.celebrated = false;
     this.touch = false; // 触屏:拖拽时元件抬高到手指上方
   }
@@ -64,7 +63,6 @@ export class PlaySession {
     this.undo.push(prevSnap);
     if (this.undo.length > MAX_UNDO) this.undo.shift();
     this.redo = [];
-    if (this.sandbox) this.app.onSandboxChange?.();
   }
   undoAction() {
     if (!this.undo.length) return;
@@ -72,7 +70,6 @@ export class PlaySession {
     this.scene.restore(this.undo.pop());
     this.selected = null;
     this.app.audio.click();
-    if (this.sandbox) this.app.onSandboxChange?.();
   }
   redoAction() {
     if (!this.redo.length) return;
@@ -80,7 +77,6 @@ export class PlaySession {
     this.scene.restore(this.redo.pop());
     this.selected = null;
     this.app.audio.click();
-    if (this.sandbox) this.app.onSandboxChange?.();
   }
 
   // ---------- 旋转 ----------
@@ -276,7 +272,7 @@ export class PlaySession {
   }
 
   useHint(n) {
-    if (this.demo || this.sandbox) return;
+    if (this.demo) return;
     this.hintsUsed = Math.max(this.hintsUsed, n);
     this.app.audio.hint();
     const app = this.app;
@@ -311,7 +307,6 @@ export class PlaySession {
   }
 
   previewStars() {
-    if (this.sandbox) return 0;
     let s = 1;
     if (this.hintsUsed === 0) {
       s = 2;
@@ -397,7 +392,7 @@ export class PlaySession {
     }
     if (scene.targets.some((t, i) => t.charge > this.prevCharges[i])) this.lastCharge = this.time;
     this.prevCharges = scene.targets.map((t) => t.charge);
-    this.stuck = !this.sandbox && !this.complete && this.time - Math.max(this.lastChange, this.lastCharge) > STUCK_SECONDS;
+    this.stuck = !this.complete && this.time - Math.max(this.lastChange, this.lastCharge) > STUCK_SECONDS;
 
     // 光束嗡鸣
     let mask = 0;
@@ -405,18 +400,6 @@ export class PlaySession {
     const maxCharge = scene.targets.reduce((m, t) => (t.blooming ? m : Math.max(m, t.charge)), 0);
     app.audio.setHum(mask, maxCharge);
 
-    // 沙盒:全部花朵开放只庆祝一次,不弹结算
-    if (this.sandbox) {
-      if (!this.celebrated && scene.targets.length && scene.isComplete() && scene.allBloomingTime >= 1.0) {
-        this.celebrated = true;
-        app.showToast('全部花朵都开放了!试试分享给朋友吧', 3);
-        app.audio.complete();
-        this.particles.rise(1280, 720);
-      }
-      if (!scene.isComplete()) this.celebrated = false;
-      this.particles.update(dt);
-      return;
-    }
     // 通关
     if (!this.complete && scene.isComplete() && scene.allBloomingTime >= 1.0) {
       this.complete = true;

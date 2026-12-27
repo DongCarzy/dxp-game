@@ -1,0 +1,80 @@
+{
+  "levelId": 33,
+  "title": "四喜临门",
+  "chapter": 9,
+  "gridSize": {
+    "cols": 10,
+    "rows": 7
+  },
+  "emitters": [
+    {
+      "x": 0,
+      "y": 2,
+      "angle": 0,
+      "color": 5
+    }
+  ],
+  "targets": [
+    {
+      "x": 2,
+      "y": 3,
+      "requiredColor": 5
+    },
+    {
+      "x": 4,
+      "y": 4,
+      "requiredColor": 5
+    },
+    {
+      "x": 6,
+      "y": 2,
+      "requiredColor": 5
+    }
+  ],
+  "walls": [
+    {
+      "x": 2,
+      "y": 4
+    },
+    {
+      "x": 3,
+      "y": 3
+    },
+    {
+      "x": 9,
+      "y": 5
+    },
+    {
+      "x": 8,
+      "y": 2
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 2
+    }
+  ],
+  "starParts": 2,
+  "newColorMoment": [],
+  "hints": [
+    {
+      "type": "highlightInventory",
+      "item": "splitter"
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 2,
+      "y": 2,
+      "angle": 0
+    },
+    {
+      "type": "splitter",
+      "x": 4,
+      "y": 2,
+      "angle": 0
+    }
+  ]
+}

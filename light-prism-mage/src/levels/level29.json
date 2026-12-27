@@ -1,0 +1,80 @@
+{
+  "levelId": 29,
+  "title": "三朵花开",
+  "chapter": 8,
+  "gridSize": {
+    "cols": 10,
+    "rows": 7
+  },
+  "emitters": [
+    {
+      "x": 9,
+      "y": 3,
+      "angle": 180,
+      "color": 5
+    }
+  ],
+  "targets": [
+    {
+      "x": 8,
+      "y": 1,
+      "requiredColor": 5
+    },
+    {
+      "x": 6,
+      "y": 2,
+      "requiredColor": 5
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "requiredColor": 5
+    }
+  ],
+  "walls": [
+    {
+      "x": 1,
+      "y": 2
+    },
+    {
+      "x": 3,
+      "y": 5
+    },
+    {
+      "x": 2,
+      "y": 2
+    },
+    {
+      "x": 7,
+      "y": 5
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 2
+    }
+  ],
+  "starParts": 2,
+  "newColorMoment": [],
+  "hints": [
+    {
+      "type": "highlightInventory",
+      "item": "splitter"
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 8,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "splitter",
+      "x": 6,
+      "y": 3,
+      "angle": 0
+    }
+  ]
+}

@@ -46,7 +46,6 @@ export class Scene {
       this.inventoryTotal.set(k, (this.inventoryTotal.get(k) || 0) + it.count);
     }
     this.solution = level.solution || [];
-    this.sandbox = !!level.sandbox;
     this.colliders = [];
     this.collidersDirty = true;
     this.traceResult = { segments: [], joints: [], rayCount: 0 };
@@ -56,7 +55,6 @@ export class Scene {
   }
 
   updateWorld() {
-    this.refreshLists();
     updateWorldCoords(this);
     this.collidersDirty = true;
   }
@@ -90,12 +88,6 @@ export class Scene {
     }
     return p;
   }
-  refreshLists() {
-    if (!this.sandbox) return;
-    this.emitters = this.parts.filter((p) => p.type === 'emitter');
-    this.targets = this.parts.filter((p) => p.type === 'target');
-    this.walls = this.parts.filter((p) => p.type === 'wall');
-  }
 
   /** 世界坐标 → 所在格子(整数) */
   cellAt(wx, wy) {
@@ -110,7 +102,6 @@ export class Scene {
 
   // ---------- 占用查询 ----------
   fixedAt(x, y) {
-    if (this.sandbox) return null; // 沙盒中所有东西都是元件,由 partAt 处理
     for (const e of this.emitters) if (e.x === x && e.y === y) return e;
     for (const t of this.targets) if (t.x === x && t.y === y) return t;
     for (const w of this.walls) if (w.x === x && w.y === y) return w;

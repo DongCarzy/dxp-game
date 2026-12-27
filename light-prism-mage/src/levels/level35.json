@@ -1,0 +1,96 @@
+{
+  "levelId": 35,
+  "title": "提取纯色",
+  "chapter": 9,
+  "gridSize": {
+    "cols": 10,
+    "rows": 7
+  },
+  "emitters": [
+    {
+      "x": 9,
+      "y": 5,
+      "angle": 180,
+      "color": 6
+    }
+  ],
+  "targets": [
+    {
+      "x": 7,
+      "y": 2,
+      "requiredColor": 2
+    },
+    {
+      "x": 4,
+      "y": 5,
+      "requiredColor": 4
+    }
+  ],
+  "walls": [
+    {
+      "x": 8,
+      "y": 1
+    },
+    {
+      "x": 4,
+      "y": 3
+    },
+    {
+      "x": 3,
+      "y": 1
+    },
+    {
+      "x": 3,
+      "y": 5
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "color": 2
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "color": 4
+    }
+  ],
+  "starParts": 3,
+  "newColorMoment": [
+    2,
+    4
+  ],
+  "hints": [
+    {
+      "type": "highlightInventory",
+      "item": "filter"
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 7,
+      "y": 5,
+      "angle": 0
+    },
+    {
+      "type": "filter",
+      "x": 7,
+      "y": 3,
+      "angle": 90,
+      "color": 2
+    },
+    {
+      "type": "filter",
+      "x": 5,
+      "y": 5,
+      "angle": 0,
+      "color": 4
+    }
+  ]
+}

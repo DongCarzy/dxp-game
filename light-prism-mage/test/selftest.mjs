@@ -95,7 +95,7 @@ console.log('\n== 2. 射线追踪基础行为 ==');
   check('射线终止于网格边界', Math.abs(b.bx - (edge.originX + 10 * 64)) < 1e-6 && Math.abs(b.by - b.ay) < 1e-6);
 }
 
-console.log('\n== 3. 12 关官方解法可通关 ==');
+console.log('\n== 3. 全部关卡官方解法可通关 ==');
 for (const lvl of LEVELS) {
   const s = new Scene(lvl);
   check(`第 ${lvl.levelId} 关:空布局不能直接过关`, !simulate(s, 2));
@@ -111,46 +111,7 @@ for (const lvl of LEVELS) {
   }));
 }
 
-console.log('\n== 4. 分享码编解码 ==');
-{
-  const { encodeLevel, decodeLevel, extractCode } = await import('../src/share.js');
-  const parts = [
-    { type: 'mirror', x: 0, y: 0, angle: 45 }, { type: 'splitter', x: 9, y: 6, angle: 0 },
-    { type: 'filter', x: 3, y: 4, angle: 90, color: 5 }, { type: 'emitter', x: 1, y: 3, angle: 270, color: 7 },
-    { type: 'target', x: 8, y: 3, color: 6 }, { type: 'wall', x: 5, y: 5 }, { type: 'mirror', x: 9, y: 6, angle: 315 },
-  ];
-  const norm = parts.map((p) => ({ type: p.type, color: p.color || 0, x: p.x, y: p.y, angle: p.angle || 0 }));
-  const code = encodeLevel(parts);
-  const back = decodeLevel(code);
-  check('分享码往返一致', back && back.parts.length === 7 && JSON.stringify(back.parts) === JSON.stringify(norm), `${code.length} 字符`);
-  check('分享码前缀', code.startsWith('LPM1.'));
-  check('可从链接文本中提取', extractCode('http://x/#s=' + code) === code);
-  check('非法输入返回 null', decodeLevel('LPM1.!!!!') === null && decodeLevel('abc') === null && decodeLevel(encodeLevel([{ type: 'target', x: 20, y: 0, color: 1 }])) === null);
-  const full = [];
-  for (const t of ['mirror', 'splitter', 'filter', 'emitter', 'target', 'wall']) for (let a = 0; a < 360; a += 45) full.push({ type: t, x: 1, y: 2, angle: a, color: 7 });
-  const same = (a, b) => a.length === b.length && a.every((p, i) => ['type', 'color', 'x', 'y', 'angle'].every((k) => p[k] === b[i][k]));
-  check('全部类型 × 全部角度往返(48 件)', same(decodeLevel(encodeLevel(full)).parts, full));
-}
-
-console.log('\n== 5. 沙盒模式 ==');
-{
-  const { makeSandboxLevel } = await import('../src/levels/sandbox.js');
-  const { encodeLevel, decodeLevel } = await import('../src/share.js');
-  const sc = new Scene(makeSandboxLevel());
-  sc.addPart('emitter', 1, 3, 0, 1);
-  sc.addPart('mirror', 4, 3, 45);
-  sc.addPart('target', 4, 6, 0, 1);
-  sc.addPart('wall', 4, 1);
-  check('沙盒:光源/花朵/墙都是元件且参与追踪', sc.emitters.length === 1 && sc.targets.length === 1 && sc.walls.length === 1 && simulate(sc, 1.5));
-  check('沙盒:不能与已有元件重叠', !sc.canPlace(4, 3) && !sc.canPlace(1, 3) && sc.canPlace(5, 5));
-  const code = encodeLevel(sc.snapshot());
-  const d = decodeLevel(code);
-  const sc2 = new Scene(makeSandboxLevel());
-  sc2.restore(d.parts);
-  check('沙盒:分享码导出再导入后光路一致', simulate(sc2, 1.5) && sc2.targets[0].requiredColor === 1 && sc2.walls.length === 1);
-}
-
-console.log('\n== 6. 真实交互路径模拟(背包拖拽 + 旋转步进) ==');
+console.log('\n== 4. 真实交互路径模拟(背包拖拽 + 旋转步进) ==');
 {
   const { PlaySession } = await import('../src/play.js');
   for (const lvl of LEVELS) {

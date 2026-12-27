@@ -1,0 +1,80 @@
+{
+  "levelId": 28,
+  "title": "折返小径",
+  "chapter": 7,
+  "gridSize": {
+    "cols": 10,
+    "rows": 7
+  },
+  "emitters": [
+    {
+      "x": 9,
+      "y": 1,
+      "angle": 180,
+      "color": 3
+    }
+  ],
+  "targets": [
+    {
+      "x": 7,
+      "y": 6,
+      "requiredColor": 3
+    }
+  ],
+  "walls": [
+    {
+      "x": 1,
+      "y": 6
+    },
+    {
+      "x": 0,
+      "y": 1
+    },
+    {
+      "x": 3,
+      "y": 5
+    },
+    {
+      "x": 2,
+      "y": 2
+    },
+    {
+      "x": 1,
+      "y": 5
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 3
+    }
+  ],
+  "starParts": 3,
+  "newColorMoment": [],
+  "hints": [
+    {
+      "type": "highlightInventory",
+      "item": "mirror"
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 5,
+      "y": 1,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 5,
+      "y": 3,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 7,
+      "y": 3,
+      "angle": 45
+    }
+  ]
+}

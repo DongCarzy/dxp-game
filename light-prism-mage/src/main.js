@@ -5,7 +5,6 @@ import { drawEmitter, drawTarget, drawMirror, drawSplitter, drawFilter, drawWall
 import { PAL, font } from './render/palette.js';
 import { UI, drawTopBar, drawInventory, drawRing, drawMenu, drawComplete, drawColorGuide, drawHintPanel, drawToast, rr, text } from './ui.js';
 import { PlaySession } from './play.js';
-import { makeSandboxLevel } from './levels/sandbox.js';
 import { AudioManager } from './audio.js';
 import { LEVELS, CHAPTER_IDS, chapterOf } from './levels/index.js';
 import { loadSettings, saveSettings, loadProfile, saveProfile, loadLevelStats } from './storage.js';
@@ -79,37 +78,32 @@ class App {
     this.audio.click();
   }
 
-  // ---------- 沙盒 ----------
-  sandboxUnlocked() {
-    return !!(this.levelStats[4] && this.levelStats[4].completed);
-  }
-  startSandbox() {
+  // ---------- 屏幕切换 ----------
+  startLevel(id) {
+    const level = this.levels.find((l) => l.levelId === id);
+    if (!level) return;
     this.audio.unlock();
     this.audio.click();
-    const level = makeSandboxLevel();
     this.session = new PlaySession(level, this);
-    let snap = null;
-    if (!snap) {
-      try {
-        snap = JSON.parse(localStorage.getItem('lpm.sandbox') || 'null');
-      } catch {
-        snap = null;
-      }
-    }
-    if (Array.isArray(snap) && snap.length) this.scene().restore(snap);
     this.screen = 'play';
     this.colorGuideOpen = false;
     this.hintPanelOpen = false;
   }
+  // ---------- 装饰皮肤 ----------
+  applySkin() {
+    setTheme(getSkin('bg', this.profile.bg));
+    setLanternSkin(getSkin('lantern', this.profile.lantern).id);
+  }
+  setSkin(kind, id) {
+    if (!skinUnlocked(getSkin(kind, id), this.profile.totalStars || 0)) return;
+    this.profile[kind] = id;
+    saveProfile(this.profile);
+    this.applySkin();
+    this.audio.click();
+  }
+
   scene() {
     return this.session.scene;
-  }
-  onSandboxChange() {
-    try {
-      localStorage.setItem('lpm.sandbox', JSON.stringify(this.scene().snapshot()));
-    } catch {
-      /* ignore */
-    }
   }
   gotoMenu() {
     this.audio.setHum(0, 0);
@@ -397,7 +391,7 @@ class App {
     drawTopBar(ctx, this.ui, this, s);
     drawInventory(ctx, this.ui, this, s);
     if (s.selected && !s.complete && !s.drag?.moved) drawRing(ctx, this.ui, this, s);
-    if (this.hintPanelOpen && !s.sandbox) drawHintPanel(ctx, this.ui, this, s);
+    if (this.hintPanelOpen) drawHintPanel(ctx, this.ui, this, s);
     if (this.colorGuideOpen) drawColorGuide(ctx, this.ui, this);
     if (s.complete) drawComplete(ctx, this.ui, this, s);
 

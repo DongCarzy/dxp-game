@@ -1,0 +1,90 @@
+{
+  "levelId": 45,
+  "title": "花开五瓣",
+  "chapter": 12,
+  "gridSize": {
+    "cols": 10,
+    "rows": 7
+  },
+  "emitters": [
+    {
+      "x": 9,
+      "y": 4,
+      "angle": 180,
+      "color": 6
+    }
+  ],
+  "targets": [
+    {
+      "x": 5,
+      "y": 2,
+      "requiredColor": 6
+    },
+    {
+      "x": 6,
+      "y": 3,
+      "requiredColor": 6
+    },
+    {
+      "x": 4,
+      "y": 4,
+      "requiredColor": 6
+    }
+  ],
+  "walls": [
+    {
+      "x": 3,
+      "y": 3
+    },
+    {
+      "x": 2,
+      "y": 5
+    },
+    {
+      "x": 1,
+      "y": 0
+    },
+    {
+      "x": 8,
+      "y": 5
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 2
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    }
+  ],
+  "starParts": 3,
+  "newColorMoment": [],
+  "hints": [
+    {
+      "type": "highlightInventory",
+      "item": "splitter"
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 7,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "type": "mirror",
+      "x": 7,
+      "y": 2,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 6,
+      "y": 4,
+      "angle": 0
+    }
+  ]
+}

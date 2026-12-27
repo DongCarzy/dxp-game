@@ -5,7 +5,6 @@ import { COLOR_HEX, COLOR_NAME, Y, M, C, R, G, B, W } from './core/color.js';
 import { PART_NAME, invKey } from './scene.js';
 import { SKINS, skinUnlocked } from './skins.js';
 import { CHAPTERS, CHAPTER_IDS, chapterOf } from './levels/index.js';
-import { SANDBOX_NAME } from './levels/sandbox.js';
 
 const TAU = Math.PI * 2;
 export const TOP_H = 64;
@@ -253,20 +252,15 @@ export function drawTopBar(ctx, ui, app, session) {
   ctx.fillRect(0, TOP_H - 1, 1280, 1);
 
   ui.button(ctx, app, { id: 'back', x: 16, y: 12, w: 48, h: 40, icon: ICONS.back, kind: 'ghost', onClick: () => app.gotoMenu() });
-  if (session.sandbox) {
-    text(ctx, '自由创造 · 任意摆放元件,随意试验', 80, 32, 20, PAL.text, 'left', 800);
-    ui.button(ctx, app, { id: 'clearSandbox', x: 520, y: 10, w: 120, h: 44, label: '清空', kind: 'ghost', small: true, onClick: () => app.clearSandbox() });
-  } else {
-    text(ctx, `第 ${session.level.levelId} 关`, 80, 20, 18, PAL.textDim, 'left', 700);
-    text(ctx, session.level.title, 80, 44, 22, PAL.text, 'left', 800);
-    // 星级(当前布局即时预览:过关 1 星,未用提示 2 星,再满足元件数 3 星)
-    const preview = session.previewStars();
-    ctx.save();
-    ctx.globalAlpha = session.complete ? 1 : 0.55;
-    for (let i = 0; i < 3; i++) star(ctx, 300 + i * 30, 32, 11, i < preview, session.complete ? PAL.accent : '#fcd34d');
-    ctx.restore();
-    text(ctx, session.complete ? '' : '当前进度', 390, 32, 13, PAL.textDim, 'left', 600);
-  }
+  text(ctx, `第 ${session.level.levelId} 关`, 80, 20, 18, PAL.textDim, 'left', 700);
+  text(ctx, session.level.title, 80, 44, 22, PAL.text, 'left', 800);
+  // 星级(当前布局即时预览:过关 1 星,未用提示 2 星,再满足元件数 3 星)
+  const preview = session.previewStars();
+  ctx.save();
+  ctx.globalAlpha = session.complete ? 1 : 0.55;
+  for (let i = 0; i < 3; i++) star(ctx, 300 + i * 30, 32, 11, i < preview, session.complete ? PAL.accent : '#fcd34d');
+  ctx.restore();
+  text(ctx, session.complete ? '' : '当前进度', 390, 32, 13, PAL.textDim, 'left', 600);
 
   const canUndo = session.undo.length > 0 && !session.complete;
   const canRedo = session.redo.length > 0 && !session.complete;
@@ -469,14 +463,26 @@ export function drawMenu(ctx, ui, app) {
     ui.button(ctx, app, { id: 'dxpHome', x: 16, y: 22, w: 124, h: 44, label: '🏠 首页', kind: 'wood', small: true, onClick: () => { location.href = window.DXP_HOME_URL; } });
   }
 
-  // ===== 章节标签(每章 4 关,一页一章) =====
-  const tabW = 150;
-  const tabGap = 12;
+  // ===== 章节标签(每章 4 关,一页一章;章节较多时只显示 6 个,两侧箭头翻页) =====
+  const TABS_SHOWN = 6;
+  const tabW = 148;
+  const tabGap = 10;
   const tabY = 104;
   const tabH = 44;
-  const tabX0 = 640 - (CHAPTER_IDS.length * tabW + (CHAPTER_IDS.length - 1) * tabGap) / 2;
-  CHAPTER_IDS.forEach((cid, i) => {
-    const x = tabX0 + i * (tabW + tabGap);
+  const chapters = CHAPTER_IDS;
+  const cur = chapters.indexOf(app.menuChapter);
+  let start = Math.min(Math.max(0, cur - 2), Math.max(0, chapters.length - TABS_SHOWN));
+  if (app.menuTabStart != null && app.menuTabStart !== start) start = Math.min(Math.max(0, app.menuTabStart), Math.max(0, chapters.length - TABS_SHOWN));
+  app.menuTabStart = start;
+  const shown = chapters.slice(start, start + TABS_SHOWN);
+  const stripW = TABS_SHOWN * tabW + (TABS_SHOWN - 1) * tabGap;
+  const stripX = 640 - stripW / 2;
+  // 翻页箭头
+  ui.button(ctx, app, { id: 'chapterPrev', x: stripX - 56, y: tabY, w: 44, h: 44, label: '‹', kind: 'ghost', disabled: start === 0, onClick: () => { app.menuTabStart = Math.max(0, start - 1); app.audio.click(); } });
+  ui.button(ctx, app, { id: 'chapterNext', x: stripX + stripW + 12, y: tabY, w: 44, h: 44, label: '›', kind: 'ghost', disabled: start + TABS_SHOWN >= chapters.length, onClick: () => { app.menuTabStart = Math.min(chapters.length - TABS_SHOWN, start + 1); app.audio.click(); } });
+  shown.forEach((cid, i) => {
+    const idx = start + i;
+    const x = stripX + i * (tabW + tabGap);
     const active = app.menuChapter === cid;
     const lv = app.levels.filter((l) => chapterOf(l) === cid);
     const done = lv.filter((l) => (app.levelStats[l.levelId].stars || 0) > 0).length;
@@ -490,6 +496,7 @@ export function drawMenu(ctx, ui, app) {
     });
     text(ctx, `${done}/${lv.length}`, x + tabW - 10, tabY + tabH - 10, 11, active ? '#78350f' : 'rgba(226,232,240,0.65)', 'right', 700);
   });
+  text(ctx, `第 ${app.menuChapter} 章 / 共 ${chapters.length} 章`, 16, 76, 13, PAL.textDim, 'left', 600);
 
   // ===== 本章关卡:一行 4 张大卡片 =====
   const levels = app.levels.filter((l) => chapterOf(l) === app.menuChapter);
@@ -527,28 +534,9 @@ export function drawMenu(ctx, ui, app) {
     ui.buttons.push({ id: `level${lvl.levelId}`, hx: x, hy: y, hw: cw, hh: chh, onClick: () => app.startLevel(lvl.levelId) });
   });
 
-  // ===== 自由创造(沙盒) =====
-  {
-    const unlocked = app.sandboxUnlocked();
-    const w = 460;
-    const x = 640 - w / 2;
-    const y = 386;
-    const g2 = ctx.createLinearGradient(0, y, 0, y + 40);
-    g2.addColorStop(0, unlocked ? '#fcd34d' : '#475569');
-    g2.addColorStop(1, unlocked ? PAL.accent : '#334155');
-    ctx.fillStyle = g2;
-    rr(ctx, x, y, w, 40, 20);
-    ctx.fill();
-    ctx.strokeStyle = unlocked ? PAL.accentDark : '#1e293b';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ui.buttons.push({ id: 'sandbox', hx: x, hy: y, hw: w, hh: 40, disabled: !unlocked, onClick: () => app.startSandbox() });
-    text(ctx, unlocked ? '✨ 自由创造:任意摆放元件,随意试验' : '🔒 自由创造:通关第 4 关后解锁', 640, y + 20, 15, unlocked ? '#1f2937' : '#cbd5e1', 'center', 700);
-  }
-
   // ===== 装饰皮肤(星星解锁):左右两组 =====
   const skinRow = (kind, items, labelX, label) => {
-    text(ctx, label, labelX, 470, 15, PAL.textDim, 'left', 700);
+    text(ctx, label, labelX, 428, 15, PAL.textDim, 'left', 700);
     let bx = labelX + 54;
     for (const sk of items) {
       const un = skinUnlocked(sk, total);
@@ -557,7 +545,7 @@ export function drawMenu(ctx, ui, app) {
       ui.button(ctx, app, {
         id: `skin-${kind}-${sk.id}`,
         x: bx,
-        y: 450,
+        y: 408,
         w,
         h: 40,
         label: un ? sk.name + (cur ? ' ✓' : '') : `🔒 ${sk.name} ★${sk.need}`,
@@ -581,13 +569,13 @@ export function drawMenu(ctx, ui, app) {
   const tw = tools.reduce((a, t) => a + t.w, 0) + tGap * (tools.length - 1);
   let tx = 640 - tw / 2;
   for (const t of tools) {
-    ui.button(ctx, app, { ...t, x: tx, y: 516, h: 44, small: true });
+    ui.button(ctx, app, { ...t, x: tx, y: 476, h: 44, small: true });
     tx += t.w + tGap;
   }
 
   // ===== 玩法提示 =====
-  text(ctx, '拖动元件到格子 · 点一下元件出现旋转圆环 · 光照到花朵连续亮 1 秒就会开放', 640, 600, 15, PAL.textDim, 'center', 600);
-  text(ctx, 'R 旋转 · Delete 收回 · Ctrl+Z 撤销 · 触屏可直接点元件旋转', 640, 628, 13, 'rgba(226,232,240,0.45)', 'center', 600);
+  text(ctx, '拖动元件到格子 · 点一下元件出现旋转圆环 · 光照到花朵连续亮 1 秒就会开放', 640, 566, 15, PAL.textDim, 'center', 600);
+  text(ctx, 'R 旋转 · Delete 收回 · Ctrl+Z 撤销 · 触屏可直接点元件旋转', 640, 594, 13, 'rgba(226,232,240,0.45)', 'center', 600);
 }
 
 // ---------- 结算 ----------

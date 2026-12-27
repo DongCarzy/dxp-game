@@ -1,0 +1,80 @@
+{
+  "levelId": 48,
+  "title": "山重水复",
+  "chapter": 12,
+  "gridSize": {
+    "cols": 10,
+    "rows": 7
+  },
+  "emitters": [
+    {
+      "x": 3,
+      "y": 0,
+      "angle": 90,
+      "color": 4
+    }
+  ],
+  "targets": [
+    {
+      "x": 6,
+      "y": 5,
+      "requiredColor": 4
+    }
+  ],
+  "walls": [
+    {
+      "x": 8,
+      "y": 3
+    },
+    {
+      "x": 6,
+      "y": 1
+    },
+    {
+      "x": 9,
+      "y": 0
+    },
+    {
+      "x": 8,
+      "y": 1
+    },
+    {
+      "x": 8,
+      "y": 5
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 3
+    }
+  ],
+  "starParts": 3,
+  "newColorMoment": [],
+  "hints": [
+    {
+      "type": "highlightInventory",
+      "item": "mirror"
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 3,
+      "y": 2,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 7,
+      "y": 2,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 7,
+      "y": 5,
+      "angle": 135
+    }
+  ]
+}

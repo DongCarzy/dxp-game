@@ -1,0 +1,95 @@
+{
+  "levelId": 72,
+  "title": "九曲回廊",
+  "chapter": 18,
+  "gridSize": {
+    "cols": 10,
+    "rows": 7
+  },
+  "emitters": [
+    {
+      "x": 6,
+      "y": 0,
+      "angle": 90,
+      "color": 6
+    }
+  ],
+  "targets": [
+    {
+      "x": 1,
+      "y": 4,
+      "requiredColor": 6
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "requiredColor": 6
+    }
+  ],
+  "walls": [
+    {
+      "x": 0,
+      "y": 4
+    },
+    {
+      "x": 3,
+      "y": 2
+    },
+    {
+      "x": 1,
+      "y": 3
+    },
+    {
+      "x": 8,
+      "y": 6
+    },
+    {
+      "x": 8,
+      "y": 4
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 3
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    }
+  ],
+  "starParts": 4,
+  "newColorMoment": [],
+  "hints": [
+    {
+      "type": "highlightInventory",
+      "item": "mirror"
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 6,
+      "y": 2,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 4,
+      "y": 2,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 4,
+      "y": 4,
+      "angle": 135
+    },
+    {
+      "type": "splitter",
+      "x": 2,
+      "y": 4,
+      "angle": 0
+    }
+  ]
+}

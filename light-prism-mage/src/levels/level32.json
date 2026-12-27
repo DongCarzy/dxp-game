@@ -1,0 +1,80 @@
+{
+  "levelId": 32,
+  "title": "三次回眸",
+  "chapter": 8,
+  "gridSize": {
+    "cols": 10,
+    "rows": 7
+  },
+  "emitters": [
+    {
+      "x": 5,
+      "y": 6,
+      "angle": 270,
+      "color": 2
+    }
+  ],
+  "targets": [
+    {
+      "x": 6,
+      "y": 1,
+      "requiredColor": 2
+    }
+  ],
+  "walls": [
+    {
+      "x": 9,
+      "y": 3
+    },
+    {
+      "x": 3,
+      "y": 5
+    },
+    {
+      "x": 0,
+      "y": 0
+    },
+    {
+      "x": 4,
+      "y": 3
+    },
+    {
+      "x": 3,
+      "y": 4
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 3
+    }
+  ],
+  "starParts": 3,
+  "newColorMoment": [],
+  "hints": [
+    {
+      "type": "highlightInventory",
+      "item": "mirror"
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 5,
+      "y": 3,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 8,
+      "y": 3,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 8,
+      "y": 1,
+      "angle": 45
+    }
+  ]
+}

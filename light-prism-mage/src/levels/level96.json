@@ -1,0 +1,130 @@
+{
+  "levelId": 96,
+  "title": "一树百获",
+  "chapter": 24,
+  "gridSize": {
+    "cols": 10,
+    "rows": 7
+  },
+  "emitters": [
+    {
+      "x": 0,
+      "y": 4,
+      "angle": 0,
+      "color": 5
+    }
+  ],
+  "targets": [
+    {
+      "x": 2,
+      "y": 6,
+      "requiredColor": 5
+    },
+    {
+      "x": 3,
+      "y": 5,
+      "requiredColor": 5
+    },
+    {
+      "x": 6,
+      "y": 5,
+      "requiredColor": 5
+    },
+    {
+      "x": 4,
+      "y": 6,
+      "requiredColor": 5
+    },
+    {
+      "x": 7,
+      "y": 4,
+      "requiredColor": 5
+    }
+  ],
+  "walls": [
+    {
+      "x": 1,
+      "y": 2
+    },
+    {
+      "x": 5,
+      "y": 2
+    },
+    {
+      "x": 7,
+      "y": 1
+    },
+    {
+      "x": 7,
+      "y": 2
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 4
+    },
+    {
+      "type": "mirror",
+      "count": 4
+    }
+  ],
+  "starParts": 8,
+  "newColorMoment": [],
+  "hints": [
+    {
+      "type": "highlightInventory",
+      "item": "splitter"
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 1,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "type": "mirror",
+      "x": 1,
+      "y": 6,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 2,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "type": "mirror",
+      "x": 2,
+      "y": 5,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 4,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "type": "mirror",
+      "x": 4,
+      "y": 5,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 5,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "type": "mirror",
+      "x": 5,
+      "y": 6,
+      "angle": 135
+    }
+  ]
+}

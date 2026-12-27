@@ -20,6 +20,7 @@
 games/
 ├── AGENTS.md                      ← 本文件
 ├── deploy.sh                      ← 一键发布(构建 APK → 清单/安装页 → 上传 → 复制 APK 到桌面)
+├── .agents/skills/                ← 项目级 Agent Skills(游戏开发路由 / HTML5 游戏闭环 / UI-UX 设计,见 §10)
 ├── deploy/
 │   ├── deploy.sh                  ← 上传 deploy/site/ + Nginx 配置 + 健康检查
 │   ├── publish-apk.sh             ← 生成 deploy/site/:downloads/*.apk、update/latest.json、安装页 index.html
@@ -57,6 +58,8 @@ games/
 调试参数(光影魔法师):`index.html?level=13` 直接进关,`?level=13&solve=1` 自动摆出官方解法。
 
 **提交前三个游戏的测试都要跑一遍。** 光影魔法师的测试会验证每一关:空布局不能过关、官方解法 2 秒内全部开花、解法元件数 ≤ `starParts`、元件在背包内、可通过真实拖拽交互摆出。
+
+改游戏或界面之前,先按 §10 的规则加载本项目 `.agents/skills/` 下的对应 Skill,再动手。
 
 ---
 
@@ -118,13 +121,27 @@ NOTES="这次更新了什么" ./deploy.sh
 
 ---
 
-## 6. 光影魔法师:加新关卡
+## 6. 光影魔法师:关卡(共 100 关)
+
+关卡分两类:**1–24 关为手工设计**,**25–100 关由 `scripts/generate-levels.mjs` 生成**。选关菜单按章分页(25 章 × 4 关),章节名在 `src/levels/index.js` 的 `CHAPTERS`。
+
+### 6.1 手工加关卡
 
 1. 复制一份 `src/levels/levelN.json`,改 `levelId`、`title`、`chapter`,按 GDD §11 的结构写 `emitters / targets / walls / inventory / starParts / hints / solution`
 2. **必须写 `solution`**(官方解法),否则测试不通过;`starParts` ≥ 解法元件数
 3. 运行 `node test/selftest.mjs`,新关卡会自动纳入验证
 4. 选关菜单按 `chapter` 分页,每章 4 关;章节名在 `src/levels/index.js` 的 `CHAPTERS`
 5. 同步到 GDD 第 9 节的关卡表
+
+### 6.2 重新生成 25–100 关
+
+```bash
+cd light-prism-mage
+node scripts/generate-levels.mjs 25 100     # 可指定区间,如 60 72
+node scripts/build-levels.mjs              # 编译为 data.js
+node test/selftest.mjs                     # 必须全部通过
+```
+生成器内置引擎验证,不通过的关卡会自动换参数重试;生成后请检查标题无重复、每章平均元件数大致递增。改了生成规则后要整段重新生成(分开生成会导致标题重复)。
 
 角度约定:光源 `angle` 0° 向右、90° 向下;镜子 45° 把向右的光折向**下**,135° 折向**上**;分光镜固定为左上→右下对角线,穿透 + 反射;颜色按位或(红 1、绿 2、蓝 4);花朵判定是 `receivedColor === requiredColor`(**精确相等**,多一种颜色都不行)。
 
@@ -137,7 +154,7 @@ NOTES="这次更新了什么" ./deploy.sh
 - 不要把 APK、`app/dist/`、`app/www/games/`、`deploy/site/` 提交到 git(已 gitignore)
 - 提交信息用中文,前缀 `feat / fix / ui / docs`
 - 用户的沟通语言是中文
-- 分享码 / 分享链接功能已移除(App 内无网页链接可用);光影的 `src/share.js` 仅保留给测试使用,不要再加回分享入口
+- 分享码 / 分享链接与自由创造(沙盒)模式已移除,不要再加回;相关测试已一并删除
 
 ---
 
@@ -177,3 +194,16 @@ gradle 在旧 APK 上增量更新时,删除的条目会留下未压缩的空洞�
 - [ ] `./deploy.sh` 输出「公网访问正常」「服务器内部检查通过」,桌面已出现新 APK
 - [ ] 手机上首页底部版本号正确、能提示更新
 - [ ] 代码已提交并推送
+
+---
+
+## 10. 项目内 Agent Skills 路由规则
+
+Skill 全部安装在**项目目录** `.agents/skills/` 下(来源与版本见 `.agents/skills/README.md`),没有全局安装。Pi 会自动发现这些 Skill,也可用 `/skill:<name>` 强制加载。
+
+| 任务类型 | 优先加载(路径相对 `.agents/skills/`) | 要点 |
+|---|---|---|
+| 游戏开发、新增玩法、关卡设计、物理/渲染逻辑、性能、试玩测试 | 1. `awesome-gamedev-agent-skills/router/SKILL.md`(路由,按它的指引再打开具体技能) 2. `html5-gamedev/game-dev/SKILL.md` | 路由后常用:`web-game-playtest`(浏览器真实输入试玩)、`level-design`、`game-feel`、`game-ui-ux`、`puzzle`、`physics-tuning`、`performance-optimization`、`game-visuals`。遵循 game-dev 的「一个模块一个模块地做 → 每个模块都在浏览器里验证过再算完成」闭环;本项目已有三款游戏,属于 game-dev Phase 0 的「已存在项目」情形,**不要**用它的脚手架覆盖现有代码 |
+| 前端界面、按钮、弹窗、菜单、视觉风格、可访问性 | `ui-ux-pro-max-skill/ui-ux-pro-max/SKILL.md`(需要时再配合 `design-system`、`ui-styling`、`brand`) | 用它自带的本地检索:`python3 .agents/skills/ui-ux-pro-max-skill/ui-ux-pro-max/scripts/search.py "<关键词>" --domain style`;儿童游戏优先选 **Claymorphism / Memphis Design / Aurora UI** 等柔和、圆润、多彩的风格 |
+
+冲突处理:上游 Skill 是通用建议,若与本文档冲突(§7 代码约定、§8 的坑、§8.7 儿童向交互、不引入时间压力、旧版 WebView 兼容),**以本文档为准**。不要为了用某个 Skill 而安装全局插件、修改用户主目录或引入新的框架依赖。

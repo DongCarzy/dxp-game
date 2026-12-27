@@ -1,0 +1,80 @@
+{
+  "levelId": 36,
+  "title": "绕过石墙",
+  "chapter": 9,
+  "gridSize": {
+    "cols": 10,
+    "rows": 7
+  },
+  "emitters": [
+    {
+      "x": 9,
+      "y": 1,
+      "angle": 180,
+      "color": 4
+    }
+  ],
+  "targets": [
+    {
+      "x": 4,
+      "y": 3,
+      "requiredColor": 4
+    }
+  ],
+  "walls": [
+    {
+      "x": 5,
+      "y": 0
+    },
+    {
+      "x": 5,
+      "y": 5
+    },
+    {
+      "x": 1,
+      "y": 1
+    },
+    {
+      "x": 9,
+      "y": 0
+    },
+    {
+      "x": 9,
+      "y": 5
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 3
+    }
+  ],
+  "starParts": 3,
+  "newColorMoment": [],
+  "hints": [
+    {
+      "type": "highlightInventory",
+      "item": "mirror"
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 7,
+      "y": 1,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 7,
+      "y": 4,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 4,
+      "y": 4,
+      "angle": 45
+    }
+  ]
+}

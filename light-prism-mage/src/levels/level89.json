@@ -1,0 +1,130 @@
+{
+  "levelId": 89,
+  "title": "星光点点",
+  "chapter": 23,
+  "gridSize": {
+    "cols": 10,
+    "rows": 7
+  },
+  "emitters": [
+    {
+      "x": 9,
+      "y": 4,
+      "angle": 180,
+      "color": 2
+    }
+  ],
+  "targets": [
+    {
+      "x": 9,
+      "y": 3,
+      "requiredColor": 2
+    },
+    {
+      "x": 6,
+      "y": 3,
+      "requiredColor": 2
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "requiredColor": 2
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "requiredColor": 2
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "requiredColor": 2
+    }
+  ],
+  "walls": [
+    {
+      "x": 0,
+      "y": 2
+    },
+    {
+      "x": 6,
+      "y": 6
+    },
+    {
+      "x": 2,
+      "y": 0
+    },
+    {
+      "x": 6,
+      "y": 0
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 4
+    },
+    {
+      "type": "mirror",
+      "count": 4
+    }
+  ],
+  "starParts": 8,
+  "newColorMoment": [],
+  "hints": [
+    {
+      "type": "highlightInventory",
+      "item": "splitter"
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 7,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "type": "mirror",
+      "x": 7,
+      "y": 3,
+      "angle": 135
+    },
+    {
+      "type": "splitter",
+      "x": 5,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "type": "mirror",
+      "x": 5,
+      "y": 3,
+      "angle": 135
+    },
+    {
+      "type": "splitter",
+      "x": 3,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "type": "mirror",
+      "x": 3,
+      "y": 2,
+      "angle": 135
+    },
+    {
+      "type": "splitter",
+      "x": 2,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "type": "mirror",
+      "x": 2,
+      "y": 2,
+      "angle": 45
+    }
+  ]
+}

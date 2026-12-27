@@ -1,0 +1,101 @@
+{
+  "levelId": 54,
+  "title": "柳暗花明",
+  "chapter": 14,
+  "gridSize": {
+    "cols": 10,
+    "rows": 7
+  },
+  "emitters": [
+    {
+      "x": 5,
+      "y": 0,
+      "angle": 90,
+      "color": 1
+    }
+  ],
+  "targets": [
+    {
+      "x": 6,
+      "y": 4,
+      "requiredColor": 1
+    },
+    {
+      "x": 8,
+      "y": 3,
+      "requiredColor": 1
+    }
+  ],
+  "walls": [
+    {
+      "x": 8,
+      "y": 6
+    },
+    {
+      "x": 1,
+      "y": 2
+    },
+    {
+      "x": 3,
+      "y": 2
+    },
+    {
+      "x": 0,
+      "y": 3
+    },
+    {
+      "x": 0,
+      "y": 6
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 4
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    }
+  ],
+  "starParts": 5,
+  "newColorMoment": [],
+  "hints": [
+    {
+      "type": "highlightInventory",
+      "item": "mirror"
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 5,
+      "y": 4,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 2,
+      "y": 4,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 2,
+      "y": 1,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 6,
+      "y": 1,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 6,
+      "y": 3,
+      "angle": 0
+    }
+  ]
+}

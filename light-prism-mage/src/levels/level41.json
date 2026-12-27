@@ -1,0 +1,80 @@
+{
+  "levelId": 41,
+  "title": "光雨纷飞",
+  "chapter": 11,
+  "gridSize": {
+    "cols": 10,
+    "rows": 7
+  },
+  "emitters": [
+    {
+      "x": 9,
+      "y": 5,
+      "angle": 180,
+      "color": 6
+    }
+  ],
+  "targets": [
+    {
+      "x": 7,
+      "y": 3,
+      "requiredColor": 6
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "requiredColor": 6
+    },
+    {
+      "x": 4,
+      "y": 5,
+      "requiredColor": 6
+    }
+  ],
+  "walls": [
+    {
+      "x": 8,
+      "y": 6
+    },
+    {
+      "x": 5,
+      "y": 2
+    },
+    {
+      "x": 1,
+      "y": 1
+    },
+    {
+      "x": 3,
+      "y": 2
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 2
+    }
+  ],
+  "starParts": 2,
+  "newColorMoment": [],
+  "hints": [
+    {
+      "type": "highlightInventory",
+      "item": "splitter"
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 7,
+      "y": 5,
+      "angle": 0
+    },
+    {
+      "type": "splitter",
+      "x": 5,
+      "y": 5,
+      "angle": 0
+    }
+  ]
+}

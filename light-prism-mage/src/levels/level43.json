@@ -1,0 +1,120 @@
+{
+  "levelId": 43,
+  "title": "颜色筛子",
+  "chapter": 11,
+  "gridSize": {
+    "cols": 10,
+    "rows": 7
+  },
+  "emitters": [
+    {
+      "x": 9,
+      "y": 4,
+      "angle": 180,
+      "color": 7
+    }
+  ],
+  "targets": [
+    {
+      "x": 7,
+      "y": 1,
+      "requiredColor": 1
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "requiredColor": 2
+    },
+    {
+      "x": 3,
+      "y": 4,
+      "requiredColor": 4
+    }
+  ],
+  "walls": [
+    {
+      "x": 3,
+      "y": 0
+    },
+    {
+      "x": 8,
+      "y": 0
+    },
+    {
+      "x": 0,
+      "y": 4
+    },
+    {
+      "x": 3,
+      "y": 2
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 2
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "color": 1
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "color": 2
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "color": 4
+    }
+  ],
+  "starParts": 5,
+  "newColorMoment": [
+    1,
+    2,
+    4
+  ],
+  "hints": [
+    {
+      "type": "highlightInventory",
+      "item": "filter"
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 7,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "type": "filter",
+      "x": 7,
+      "y": 2,
+      "angle": 90,
+      "color": 1
+    },
+    {
+      "type": "splitter",
+      "x": 6,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "type": "filter",
+      "x": 6,
+      "y": 2,
+      "angle": 90,
+      "color": 2
+    },
+    {
+      "type": "filter",
+      "x": 4,
+      "y": 4,
+      "angle": 0,
+      "color": 4
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "levelId": 75,
+  "title": "五子登科",
+  "chapter": 19,
+  "gridSize": {
+    "cols": 10,
+    "rows": 7
+  },
+  "emitters": [
+    {
+      "x": 9,
+      "y": 4,
+      "angle": 180,
+      "color": 5
+    }
+  ],
+  "targets": [
+    {
+      "x": 6,
+      "y": 2,
+      "requiredColor": 5
+    },
+    {
+      "x": 7,
+      "y": 3,
+      "requiredColor": 5
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "requiredColor": 5
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "requiredColor": 5
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "requiredColor": 5
+    }
+  ],
+  "walls": [
+    {
+      "x": 4,
+      "y": 6
+    },
+    {
+      "x": 8,
+      "y": 0
+    },
+    {
+      "x": 3,
+      "y": 0
+    },
+    {
+      "x": 9,
+      "y": 1
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 4
+    },
+    {
+      "type": "mirror",
+      "count": 4
+    }
+  ],
+  "starParts": 8,
+  "newColorMoment": [],
+  "hints": [
+    {
+      "type": "highlightInventory",
+      "item": "splitter"
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 8,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "type": "mirror",
+      "x": 8,
+      "y": 2,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 6,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "type": "mirror",
+      "x": 6,
+      "y": 3,
+      "angle": 135
+    },
+    {
+      "type": "splitter",
+      "x": 4,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "type": "mirror",
+      "x": 4,
+      "y": 2,
+      "angle": 135
+    },
+    {
+      "type": "splitter",
+      "x": 2,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "type": "mirror",
+      "x": 2,
+      "y": 3,
+      "angle": 45
+    }
+  ]
+}

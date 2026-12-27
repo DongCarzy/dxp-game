@@ -1,0 +1,96 @@
+{
+  "levelId": 31,
+  "title": "白光深处",
+  "chapter": 8,
+  "gridSize": {
+    "cols": 10,
+    "rows": 7
+  },
+  "emitters": [
+    {
+      "x": 9,
+      "y": 3,
+      "angle": 180,
+      "color": 5
+    }
+  ],
+  "targets": [
+    {
+      "x": 7,
+      "y": 0,
+      "requiredColor": 1
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "requiredColor": 4
+    }
+  ],
+  "walls": [
+    {
+      "x": 3,
+      "y": 3
+    },
+    {
+      "x": 3,
+      "y": 4
+    },
+    {
+      "x": 2,
+      "y": 5
+    },
+    {
+      "x": 1,
+      "y": 1
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "color": 1
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "color": 4
+    }
+  ],
+  "starParts": 3,
+  "newColorMoment": [
+    1,
+    4
+  ],
+  "hints": [
+    {
+      "type": "highlightInventory",
+      "item": "filter"
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 7,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "filter",
+      "x": 7,
+      "y": 1,
+      "angle": 90,
+      "color": 1
+    },
+    {
+      "type": "filter",
+      "x": 5,
+      "y": 3,
+      "angle": 0,
+      "color": 4
+    }
+  ]
+}

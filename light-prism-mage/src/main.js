@@ -9,6 +9,7 @@ import { AudioManager } from './audio.js';
 import { LEVELS, CHAPTER_IDS, chapterOf } from './levels/index.js';
 import { loadSettings, saveSettings, loadProfile, saveProfile, loadLevelStats } from './storage.js';
 import { getSkin, skinUnlocked } from './skins.js';
+import { ScreenStack } from './core/screens.js';
 
 class App {
   constructor(canvas) {
@@ -25,12 +26,11 @@ class App {
     // 选关菜单默认停在「下一关」所在章节;全部通关则停在最后一章
     const next = this.levels.find((l) => !(this.levelStats[l.levelId].stars > 0));
     this.menuChapter = chapterOf(next || this.levels[this.levels.length - 1]);
-    this.screen = 'menu';
+    // 屏幕栈:根屏幕 menu / play,叠层 guide / hint / complete(只有栈顶接收输入)
+    this.screens = new ScreenStack('menu');
     this.session = null;
     this.pointer = { x: W / 2, y: H / 2 };
     this.pointerDown = false;
-    this.colorGuideOpen = false;
-    this.hintPanelOpen = false;
     this.toast = null;
     this.time = 0;
     this.audio.setEnabled(this.settings.sound);
@@ -61,9 +61,7 @@ class App {
     this.audio.unlock();
     this.audio.click();
     this.session = new PlaySession(level, this);
-    this.screen = 'play';
-    this.colorGuideOpen = false;
-    this.hintPanelOpen = false;
+    this.screens.setRoot('play');
   }
   // ---------- 装饰皮肤 ----------
   applySkin() {
@@ -77,29 +75,23 @@ class App {
     this.applySkin();
     this.audio.click();
   }
-
-  // ---------- 屏幕切换 ----------
-  startLevel(id) {
-    const level = this.levels.find((l) => l.levelId === id);
-    if (!level) return;
-    this.audio.unlock();
-    this.audio.click();
-    this.session = new PlaySession(level, this);
-    this.screen = 'play';
-    this.colorGuideOpen = false;
-    this.hintPanelOpen = false;
+  // ---------- 叠层 ----------
+  get screen() {
+    return this.screens.root;
   }
-  // ---------- 装饰皮肤 ----------
-  applySkin() {
-    setTheme(getSkin('bg', this.profile.bg));
-    setLanternSkin(getSkin('lantern', this.profile.lantern).id);
+  get guideOpen() {
+    return this.screens.has('guide');
   }
-  setSkin(kind, id) {
-    if (!skinUnlocked(getSkin(kind, id), this.profile.totalStars || 0)) return;
-    this.profile[kind] = id;
-    saveProfile(this.profile);
-    this.applySkin();
-    this.audio.click();
+  get hintPanelOpen() {
+    return this.screens.has('hint');
+  }
+  set colorGuideOpen(v) {
+    if (v) this.screens.push('guide');
+    else this.screens.pop('guide');
+  }
+  set hintPanelOpen(v) {
+    if (v) this.screens.push('hint');
+    else this.screens.pop('hint');
   }
 
   scene() {
@@ -110,9 +102,7 @@ class App {
     this.audio.click();
     for (const l of this.levels) this.levelStats[l.levelId] = loadLevelStats(l.levelId);
     this.session = null;
-    this.screen = 'menu';
-    this.colorGuideOpen = false;
-    this.hintPanelOpen = false;
+    this.screens.setRoot('menu');
   }
   toggleStep() {
     this.settings.step = this.settings.step === 45 ? 15 : 45;
@@ -128,18 +118,20 @@ class App {
     if (this.settings.sound) this.audio.click();
   }
   toggleColorGuide() {
-    this.colorGuideOpen = !this.colorGuideOpen;
+    if (this.screens.isTop('guide')) this.screens.pop('guide');
+    else this.screens.push('guide');
     this.audio.click();
   }
-  get guideOpen() {
-    return this.colorGuideOpen;
-  }
   openHintPanel() {
-    this.hintPanelOpen = true;
+    this.screens.push('hint');
     this.audio.hint();
   }
   closeHintPanel() {
-    this.hintPanelOpen = false;
+    this.screens.pop('hint');
+  }
+  /** 关闭栈顶叠层(点击叠层外区域 / Esc) */
+  dismissTopOverlay() {
+    return this.screens.pop();
   }
   showToast(t, duration = 2) {
     this.toast = { text: t, until: this.time + duration, duration };
@@ -199,36 +191,30 @@ class App {
 
   onPointerDown(x, y, touch = false) {
     const ui = this.ui;
-    if (this.screen === 'menu') {
-      if (!ui.hitTest(x, y, this) && this.colorGuideOpen) this.colorGuideOpen = false;
+    const s = this.session;
+    // 1) 有叠层时只有栈顶叠层接收输入;点在叠层的按钮之外 = 关闭它
+    if (this.screens.isOverlayOpen()) {
+      if (!ui.hitTest(x, y, this) && this.screens.top !== 'complete') this.dismissTopOverlay();
       return;
     }
-    const s = this.session;
-    if (!s) return;
-    if (s.complete) {
+    // 2) 根屏幕
+    if (this.screens.root === 'menu') {
       ui.hitTest(x, y, this);
       return;
     }
-    if (this.colorGuideOpen) {
-      if (!ui.hitTest(x, y, this)) this.toggleColorGuide();
-      return;
-    }
-    if (this.hintPanelOpen) {
-      if (!ui.hitTest(x, y, this)) this.closeHintPanel();
-      return;
-    }
+    if (!s) return;
     if (ui.hitTest(x, y, this)) return;
     s.pointerDown(x, y, { touch });
   }
   onPointerMove(x, y) {
-    if (this.screen === 'play' && this.session && !this.session.complete) this.session.pointerMove(x, y);
+    if (this.screens.root === 'play' && !this.screens.isOverlayOpen() && this.session) this.session.pointerMove(x, y);
   }
   onPointerUp(x, y) {
-    if (this.screen === 'play' && this.session && !this.session.complete) this.session.pointerUp(x, y);
+    if (this.screens.root === 'play' && !this.screens.isOverlayOpen() && this.session) this.session.pointerUp(x, y);
   }
 
   onKey(e) {
-    if (this.screen !== 'play' || !this.session) return;
+    if (this.screens.root !== 'play' || !this.session) return;
     const s = this.session;
     const k = e.key.toLowerCase();
     if ((e.ctrlKey || e.metaKey) && k === 'z') {
@@ -242,7 +228,12 @@ class App {
       s.redoAction();
       return;
     }
-    if (s.complete) return;
+    if (this.screens.has('complete')) return;
+    if (k === 'escape') {
+      if (this.screens.isOverlayOpen()) this.dismissTopOverlay();
+      else s.selected = null;
+      return;
+    }
     if (k === 'r') {
       if (s.selected) s.rotateSelected(this.settings.step);
       return;
@@ -251,18 +242,19 @@ class App {
       s.removeSelected();
       return;
     }
-    if (k === 'escape') {
-      if (this.colorGuideOpen) this.colorGuideOpen = false;
-      else if (this.hintPanelOpen) this.hintPanelOpen = false;
-      else s.selected = null;
-    }
   }
 
   // ---------- 主循环 ----------
   update(dt) {
     this.time += dt;
-    if (this.screen === 'play' && this.session) this.session.update(dt);
-    else this.audio.setHum(0, 0);
+    if (this.screens.root === 'play' && this.session) {
+      this.session.update(dt);
+      // 通关面板由会话状态推导:通关时压到栈顶,关闭叠层(提示 / 图鉴)
+      if (this.session.complete && !this.screens.has('complete')) {
+        this.screens.popAll();
+        this.screens.push('complete');
+      }
+    } else this.audio.setHum(0, 0);
   }
 
   draw() {
@@ -272,11 +264,14 @@ class App {
     ctx.globalAlpha = 1;
     this.ui.buttons = [];
     drawBackground(ctx, this.pointer, this.time);
-    if (this.screen === 'menu') {
-      drawMenu(ctx, this.ui, this);
-      if (this.colorGuideOpen) drawColorGuide(ctx, this.ui, this);
-    } else if (this.session) {
-      this.drawPlay(ctx);
+    // 根屏幕(按钮先注册,叠层按钮后注册 → hitTest 从后往前,叠层优先命中)
+    if (this.screens.root === 'menu') drawMenu(ctx, this.ui, this);
+    else if (this.session) this.drawPlay(ctx);
+    // 叠层:按栈顺序绘制,栈顶最后画
+    for (const name of this.screens.overlays) {
+      if (name === 'guide') drawColorGuide(ctx, this.ui, this);
+      else if (name === 'hint' && this.session) drawHintPanel(ctx, this.ui, this, this.session);
+      else if (name === 'complete' && this.session) drawComplete(ctx, this.ui, this, this.session);
     }
     drawToast(ctx, this);
     // 触屏设备竖屏时提示横过来
@@ -391,9 +386,6 @@ class App {
     drawTopBar(ctx, this.ui, this, s);
     drawInventory(ctx, this.ui, this, s);
     if (s.selected && !s.complete && !s.drag?.moved) drawRing(ctx, this.ui, this, s);
-    if (this.hintPanelOpen) drawHintPanel(ctx, this.ui, this, s);
-    if (this.colorGuideOpen) drawColorGuide(ctx, this.ui, this);
-    if (s.complete) drawComplete(ctx, this.ui, this, s);
 
     // 性能调试(按 P 切换)
     if (this.showPerf) {
@@ -439,8 +431,8 @@ try {
     const sel = parseInt(new URLSearchParams(location.search).get('select') || '0', 10);
     if (sel) app.session.selected = app.session.scene.parts[sel - 1] || null; // 调试:选中第 N 个元件显示旋转圆环
     const uiParam = new URLSearchParams(location.search).get('ui'); // 调试:guide|hints
-    if (uiParam === 'guide') app.colorGuideOpen = true;
-    if (uiParam === 'hints') app.hintPanelOpen = true;
+    if (uiParam === 'guide') app.screens.push('guide');
+    if (uiParam === 'hints') app.screens.push('hint');
   }
   app.update(0);
   app.draw(); // 加载时同步绘制首帧

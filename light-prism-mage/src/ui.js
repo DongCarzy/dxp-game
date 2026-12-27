@@ -271,7 +271,7 @@ export function drawTopBar(ctx, ui, app, session) {
   ui.button(ctx, app, { id: 'sound', x: 1222, y: 10, w: 44, h: 44, icon: app.settings.sound ? ICONS.sound : ICONS.soundOff, kind: 'ghost', onClick: () => app.toggleSound() });
 
   // 卡关萤火虫按钮(温和,不自动弹出)
-  if (session.stuck && !session.complete && !app.colorGuideOpen && !app.hintPanelOpen) {
+  if (session.stuck && !session.complete && !app.screens.isOverlayOpen()) {
     const bx = 640;
     const by = TOP_H + 36 + Math.sin(session.time * 2) * 4;
     ctx.save();
@@ -458,10 +458,6 @@ export function drawMenu(ctx, ui, app) {
   text(ctx, `★ ${total}`, 1148, 44, 20, PAL.accent, 'center', 800);
   text(ctx, `共 ${app.levels.length * 3} 颗`, 1148, 70, 12, PAL.textDim, 'center', 600);
   ui.button(ctx, app, { id: 'menuSound', x: 1216, y: 22, w: 48, h: 48, icon: app.settings.sound ? ICONS.sound : ICONS.soundOff, kind: 'ghost', onClick: () => app.toggleSound() });
-  // 从游戏盒首页进入时,菜单左上角提供明确的返回入口
-  if (window.DXP_HOME_URL) {
-    ui.button(ctx, app, { id: 'dxpHome', x: 16, y: 22, w: 124, h: 44, label: '🏠 首页', kind: 'wood', small: true, onClick: () => { location.href = window.DXP_HOME_URL; } });
-  }
 
   // ===== 章节标签(每章 4 关,一页一章;章节较多时只显示 6 个,两侧箭头翻页) =====
   const TABS_SHOWN = 6;

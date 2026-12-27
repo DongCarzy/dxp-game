@@ -10,27 +10,7 @@
 <div id="stage"><canvas id="game" aria-label="光影魔法师游戏画面"></canvas></div>
 <script type="module" src="src/main.js"></script>
 
-<!-- 在 DXP 游戏盒 App 内运行时,左下角显示「首页」按钮(单独打开游戏调试时不显示) -->
-<script>
-(function () {
-  var Cap = window.Capacitor;
-  var inApp = !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
-  if (!inApp) return;
-  var home = '../../index.html';
-  window.DXP_HOME_URL = home; // 供游戏自己的菜单使用(如光影魔法师选关页)
-  var b = document.createElement('a');
-  b.href = home; b.textContent = '🏠 首页'; b.title = '返回游戏首页';
-  b.setAttribute('aria-label', '返回游戏首页');
-  b.style.cssText = 'position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:99999;' +
-    'padding:12px 18px;border-radius:999px;background:#f59e0b;color:#431407;font:bold 16px/1 sans-serif;' +
-    'text-decoration:none;border:2px solid #fff7ed;box-shadow:0 4px 14px rgba(0,0,0,.35);white-space:nowrap;' +
-    'user-select:none;-webkit-user-select:none;touch-action:manipulation';
-  b.addEventListener('pointerdown', function () { b.style.transform = 'scale(.94)'; });
-  b.addEventListener('pointerup', function () { b.style.transform = ''; });
-  b.addEventListener('pointerleave', function () { b.style.transform = ''; });
-  b.addEventListener('click', function (e) { e.preventDefault(); location.href = home; });
-  document.body.appendChild(b);
-})();
-</script>
+<!-- 在 DXP 游戏盒 App 内运行时显示「首页」按钮(统一由 shared/home-button.js 提供) -->
+<script src="../../shared/home-button.js" data-home="../../index.html"></script>
 </body>
 </html>

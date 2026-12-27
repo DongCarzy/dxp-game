@@ -6,7 +6,7 @@
 |---|---|---|---|---|
 | 1 | 共享层 `shared/` | `tokens.css` `themes.css` `ui.css` `icons.js` `home-button.js`；`sync-games.sh` 复制到 `www/shared/` | done | 新建 `shared/preview.html` 展示所有原语；Firefox 无头截图 844×390 检查触控尺寸与对比度 |
 | 2 | 首页重构 | 横屏三卡并排、SVG 图标、Claymorphism 卡片与更新条、接入 `home-button.js` 风格 | done | 844×390 截图三卡完整可见；更新条显示/隐藏逻辑不变 |
-| 3 | 光影魔法师：屏幕栈 + 去重 | 删除 `main.js` 重复定义；`screen`+布尔 → `ScreenStack`（menu / play / 叠层 guide / hint / complete）；HUD 事件化 | building | `node test/selftest.mjs` 通过；`?level=3&solve=1` 截图；叠层开关与返回行为手动验证 |
+| 3 | 光影魔法师：屏幕栈 + 去重 | 删除 `main.js` 重复定义；`screen`+布尔 → `ScreenStack`（menu / play / 叠层 guide / hint / complete）；HUD 事件化 | done | `node test/selftest.mjs` 通过；`?level=3&solve=1` 截图；叠层开关与返回行为手动验证 |
 | 4 | 光影魔法师：UI 令牌化 | Canvas 按钮颜色/圆角/阴影从令牌读取；夜晚主题 | pending | 选关页 + 游戏页截图，与 shared 预览风格一致 |
 | 5 | 怪兽密码箱：横屏布局 + 图标 | 两栏布局（舞台 / 控制区）；emoji → SVG 图标 | pending | `npm test` 通过；844×390 截图无空白大区 |
 | 6 | 怪兽密码箱：模块拆分 | 1556 行 IIFE → `state.js` `screens/home.js` `screens/game.js` `screens/museum.js` `ui/*.js` | pending | `npm test` + `npm run test:e2e` 通过 |

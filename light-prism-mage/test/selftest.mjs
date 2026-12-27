@@ -4,6 +4,7 @@ import { assertColorSelfTest, runColorSelfTest } from '../src/core/color.js';
 import { Scene, invKey } from '../src/scene.js';
 import { LEVELS } from '../src/levels/index.js';
 import { trace } from '../src/core/raytrace.js';
+import { ScreenStack } from '../src/core/screens.js';
 
 let failed = 0;
 function check(name, cond, detail = '') {
@@ -159,6 +160,28 @@ function simulate(scene, seconds) {
     if (scene.isComplete()) return true;
   }
   return false;
+}
+
+console.log('\n== 5. 屏幕栈(叠层只有栈顶接收输入) ==');
+{
+  const st = new ScreenStack('menu');
+  check('初始根屏幕为 menu', st.root === 'menu' && st.top === 'menu' && !st.isOverlayOpen());
+  st.setRoot('play');
+  check('切根屏幕清空叠层', st.root === 'play' && st.overlays.length === 0);
+  st.push('guide');
+  st.push('hint');
+  check('依次压入后栈顶为 hint', st.top === 'hint' && st.overlays.join(',') === 'guide,hint');
+  st.push('guide');
+  check('重复压入已存在的叠层会提到栈顶', st.top === 'guide' && st.overlays.join(',') === 'hint,guide');
+  check('pop 栈顶', st.pop() === true && st.top === 'hint');
+  check('pop 指定名称', st.pop('guide') === false && st.pop('hint') === true && st.top === 'play');
+  check('根屏幕不能被 pop', st.pop() === false && st.pop('play') === false && st.root === 'play');
+  st.push('hint');
+  st.push('complete');
+  check('通关面板压栈后位于栈顶', st.isTop('complete'));
+  check('popAll 回到根屏幕', st.popAll() || st.overlays.length === 0 && st.top === 'play');
+  st.setRoot('menu');
+  check('回到菜单', st.root === 'menu' && st.has('complete') === false);
 }
 
 console.log(failed ? `\n失败 ${failed} 项` : '\n全部通过 🎉');

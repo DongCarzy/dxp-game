@@ -4,128 +4,160 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
 <title>DXP 游戏</title>
+<!-- 共享 UI 层:同步脚本会复制到 www/shared/ -->
+<link rel="stylesheet" href="shared/tokens.css">
+<link rel="stylesheet" href="shared/themes.css">
+<link rel="stylesheet" href="shared/ui.css">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
-  body {
-    font-family: ui-rounded, "Nunito", "PingFang SC", "Microsoft YaHei", sans-serif;
-    background: linear-gradient(160deg, #fff7ed 0%, #fde68a 55%, #fbcfe8 100%);
-    color: #431407;
-    display: flex; flex-direction: column; align-items: center;
-    padding: calc(env(safe-area-inset-top, 0px) + 28px) 20px calc(env(safe-area-inset-bottom, 0px) + 28px);
-    min-height: 100%;
-  }
-  h1 {
-    font-size: 30px; letter-spacing: 2px; margin-bottom: 6px;
-    text-shadow: 0 2px 0 #fff;
-  }
-  .sub { font-size: 15px; opacity: .75; margin-bottom: 28px; }
-  .grid {
-    width: 100%; max-width: 480px;
-    display: grid; gap: 18px;
-  }
-  .card {
-    display: flex; align-items: center; gap: 16px;
-    background: #fff; border-radius: 24px;
-    padding: 18px 20px;
-    box-shadow: 0 2px 0 rgba(67,20,7,.08), 0 10px 24px rgba(67,20,7,.12);
-    text-decoration: none; color: inherit;
-    border: 3px solid transparent;
-    transition: transform .12s ease, border-color .12s ease;
-  }
-  .card:active { transform: scale(.97); }
-  .card:focus-visible { outline: none; border-color: #fbbf24; }
-  .icon {
-    width: 72px; height: 72px; border-radius: 20px; flex: 0 0 72px;
-    display: grid; place-items: center; font-size: 38px;
-    box-shadow: inset 0 -6px 0 rgba(0,0,0,.12);
-  }
-  .card h2 { font-size: 21px; margin-bottom: 4px; }
-  .card p { font-size: 13px; opacity: .7; line-height: 1.4; }
-  .tag {
-    display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 700;
-    padding: 2px 8px; border-radius: 999px; color: #fff;
-  }
-  /* 每个游戏用自己的调色板 */
-  .lpm .icon { background: linear-gradient(135deg, #0f172a, #1e1b4b); }
-  .lpm .tag  { background: #7c3aed; }
-  .mcv .icon { background: linear-gradient(135deg, #fbbf24, #d97706); }
-  .mcv .tag  { background: #b45309; }
-  .lbf .icon { background: linear-gradient(135deg, #f59e0b, #ef4444); }
-  .lbf .tag  { background: #dc2626; }
-  .footer { margin-top: 26px; font-size: 12px; opacity: .5; text-align: center; }
-  #app-version { display: block; margin-top: 6px; }
-  #app-version[hidden] { display: none; }
-  #app-version button {
-    border: 0; background: none; font: inherit; color: inherit; opacity: inherit;
-    cursor: pointer; text-decoration: underline dotted; padding: 0; margin-left: 4px;
+  body.dx-root {
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto auto; /* 标题 / 游戏卡 / 更新条 / 页脚 */
+    gap: var(--dx-s-3);
+    padding: calc(var(--safe-t) + var(--dx-s-3)) calc(env(safe-area-inset-right, 0px) + var(--dx-s-5)) calc(var(--safe-b) + var(--dx-s-2)) calc(env(safe-area-inset-left, 0px) + var(--dx-s-5));
+    height: 100vh; height: 100dvh;
+    overflow: hidden;
   }
 
-  /* App 内的版本更新提示条（网页版会隐藏） */
+  /* ---------- 标题 ---------- */
+  .brand { display: flex; align-items: center; gap: var(--dx-s-3); min-height: 56px; }
+  .brand__logo {
+    display: grid; place-items: center; width: 56px; height: 56px; flex: 0 0 56px;
+    border: var(--dx-bw) solid var(--dx-border); border-radius: var(--dx-r-lg);
+    background: linear-gradient(180deg, var(--dx-primary-hi), var(--dx-primary));
+    box-shadow: var(--dx-shadow-near), var(--dx-shadow-lip);
+    color: var(--dx-on-primary);
+  }
+  .brand__logo .dx-icon { width: 32px; height: 32px; }
+  .brand h1 { font-size: var(--dx-fs-2xl); line-height: 1.1; letter-spacing: 2px; }
+  .brand p { font-size: var(--dx-fs-sm); color: var(--dx-ink-soft); margin-top: 2px; }
+
+  /* ---------- 游戏卡:横屏三卡并排,竖屏单列 ---------- */
+  .games {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--dx-s-4);
+    min-height: 0; align-content: stretch;
+  }
+  .game {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--dx-s-3);
+    text-align: center; padding: var(--dx-s-3); min-height: 0; overflow: hidden;
+    background: var(--dx-surface);
+  }
+  .game__icon {
+    display: grid; place-items: center;
+    width: clamp(64px, 18vh, 112px); height: clamp(64px, 18vh, 112px); flex: 0 0 auto;
+    border-radius: var(--dx-r-lg);
+    background: linear-gradient(180deg, var(--game-hi), var(--game-bg));
+    border: var(--dx-bw) solid var(--game-edge);
+    box-shadow: var(--dx-shadow-lip), 0 6px 0 rgba(67, 20, 7, 0.18);
+    color: #fff;
+    transition: transform var(--dx-dur) var(--dx-ease);
+  }
+  .game__icon .dx-icon { width: 58%; height: 58%; }
+  .game:active .game__icon { transform: scale(0.92) rotate(-6deg); }
+  .game__text { display: flex; flex-direction: column; gap: var(--dx-s-1); min-width: 0; }
+  .game h2 { font-size: var(--dx-fs-xl); margin: 0; line-height: 1.15; }
+  .game p { font-size: var(--dx-fs-sm); color: var(--dx-ink-soft); margin: 0; }
+
+  /* 每款游戏的图标底色(各自气质,同一形状语法) */
+  .game[data-dx-game="prism"]  { --game-bg: #312e81; --game-hi: #4c1d95; --game-edge: #1e1b4b; }
+  .game[data-dx-game="vault"]  { --game-bg: #d97706; --game-hi: #fbbf24; --game-edge: #b45309; }
+  .game[data-dx-game="burger"] { --game-bg: #ef4444; --game-hi: #f97316; --game-edge: #b91c1c; }
+
+  /* 竖屏或窄屏:单列纵向滚动 */
+  @media (orientation: portrait), (max-width: 640px) {
+    body.dx-root { grid-template-rows: auto auto auto auto; height: auto; min-height: 100vh; min-height: 100dvh; overflow: auto; }
+    .games { grid-template-columns: 1fr; }
+    .game { flex-direction: row; text-align: left; padding: var(--dx-s-3) var(--dx-s-4); justify-content: flex-start; }
+    .game__text { flex: 1 1 auto; }
+    .game__icon { width: 72px; height: 72px; }
+  }
+  /* 高度很矮的横屏(如 844×390):压缩间距 */
+  @media (orientation: landscape) and (max-height: 420px) {
+    body.dx-root { gap: var(--dx-s-2); }
+    .brand { min-height: 48px; }
+    .brand__logo { width: 48px; height: 48px; flex-basis: 48px; border-radius: var(--dx-r-md); }
+    .brand h1 { font-size: var(--dx-fs-xl); }
+    .games { gap: var(--dx-s-3); }
+  }
+
+  /* ---------- 更新条(沿用 update.js 的 id 与 hidden 逻辑) ---------- */
   #update-bar {
-    width: 100%; max-width: 480px; margin-top: 22px;
-    background: #fff; border-radius: 18px; padding: 14px 16px;
-    box-shadow: 0 8px 20px rgba(67,20,7,.10);
-    display: flex; flex-direction: column; gap: 10px; align-items: stretch;
+    width: 100%; max-width: 720px; margin: 0 auto;
+    background: var(--dx-surface);
+    border: var(--dx-bw) solid var(--dx-border); border-radius: var(--dx-r-md);
+    padding: var(--dx-s-2) var(--dx-s-4);
+    box-shadow: var(--dx-shadow-near);
+    display: flex; align-items: center; gap: var(--dx-s-3);
   }
   #update-bar[hidden] { display: none; }
-  #update-text { font-size: 14px; line-height: 1.5; }
-  #update-btn {
-    align-self: flex-end; border: 0; cursor: pointer;
-    background: #f59e0b; color: #fff; font-weight: 700; font-size: 14px;
-    padding: 8px 18px; border-radius: 999px;
-    box-shadow: inset 0 -3px 0 rgba(0,0,0,.15);
+  #update-text { flex: 1; min-width: 0; font-size: var(--dx-fs-sm); line-height: 1.4; }
+  #update-progress { flex: 1 1 140px; height: 12px; }
+  #update-btn[hidden], #update-progress[hidden] { display: none; }
+
+  /* ---------- 页脚 / 版本 ---------- */
+  .footer { font-size: var(--dx-fs-xs); color: var(--dx-ink-muted); text-align: center; }
+  #app-version { display: inline; margin-left: var(--dx-s-2); }
+  #app-version[hidden] { display: none; }
+  #app-version button {
+    border: 0; background: none; font: inherit; color: var(--dx-ink-soft); cursor: pointer;
+    text-decoration: underline dotted; padding: 4px; margin-left: 4px; min-height: 24px;
   }
-  #update-btn:active { transform: scale(.96); }
-  #update-btn[disabled] { opacity: .6; }
-  #update-btn[hidden] { display: none; }
-  #update-progress { width: 100%; height: 8px; }
-  #update-progress[hidden] { display: none; }
 </style>
 </head>
-<body>
-  <h1>🎮 DXP 游戏</h1>
-  <div class="sub">选一个游戏开始玩吧!</div>
+<body class="dx-root">
 
-  <div class="grid">
-    <a class="card lpm" href="games/light-prism-mage/index.html">
-      <div class="icon">🌈</div>
-      <div>
+  <header class="brand">
+    <div class="brand__logo"><i class="dx-icon" data-dx-icon="puzzle" data-dx-title="DXP 游戏"></i></div>
+    <div>
+      <h1>DXP 游戏</h1>
+      <p>选一个游戏开始玩吧!</p>
+    </div>
+  </header>
+
+  <nav class="games" aria-label="游戏列表">
+    <a class="dx-card dx-card--press game" data-dx-game="prism" href="games/light-prism-mage/index.html">
+      <span class="game__icon"><i class="dx-icon" data-dx-icon="prism"></i></span>
+      <div class="game__text">
         <h2>光影魔法师</h2>
         <p>用镜子和棱镜引导彩光,让魔法花朵绽放</p>
-        <span class="tag">光学解谜</span>
       </div>
+      <span class="dx-chip">光学解谜</span>
     </a>
 
-    <a class="card mcv" href="games/monster-cipher-vault/src/index.html">
-      <div class="icon">👻</div>
-      <div>
+    <a class="dx-card dx-card--press game" data-dx-game="vault" href="games/monster-cipher-vault/src/index.html">
+      <span class="game__icon"><i class="dx-icon" data-dx-icon="ghost"></i></span>
+      <div class="game__text">
         <h2>怪兽密码箱</h2>
         <p>根据线索灯推理,帮小怪兽打开宝箱</p>
-        <span class="tag">逻辑推理</span>
       </div>
+      <span class="dx-chip">逻辑推理</span>
     </a>
 
-    <a class="card lbf" href="games/little-burger-factory/index.html">
-      <div class="icon">🍔</div>
-      <div>
+    <a class="dx-card dx-card--press game" data-dx-game="burger" href="games/little-burger-factory/index.html">
+      <span class="game__icon"><i class="dx-icon" data-dx-icon="burger"></i></span>
+      <div class="game__text">
         <h2>小小汉堡工厂</h2>
         <p>搭建传送带流水线,做出好吃的汉堡</p>
-        <span class="tag">工厂解谜</span>
       </div>
+      <span class="dx-chip">工厂解谜</span>
     </a>
-  </div>
+  </nav>
 
-  <div id="update-bar" hidden>
+  <div id="update-bar" hidden role="status" aria-live="polite">
     <div id="update-text">发现新版本</div>
     <progress id="update-progress" hidden></progress>
-    <button id="update-btn" type="button" hidden>立即更新</button>
+    <button id="update-btn" class="dx-btn dx-btn--primary dx-btn--sm" type="button" hidden>立即更新</button>
   </div>
 
-  <div class="footer">适合 6-10 岁小朋友 · 没有失败,慢慢想
+  <footer class="footer">适合 6–10 岁小朋友 · 没有失败,慢慢想
     <span id="app-version" hidden></span>
-  </div>
+  </footer>
 
+  <script src="shared/icons.js"></script>
+  <script>DXIcons.hydrate(document.body);</script>
   <script src="update.js"></script>
 </body>
 </html>

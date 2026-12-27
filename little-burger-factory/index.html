@@ -52,11 +52,14 @@
 <!-- 从 DXP 游戏盒首页进入时显示"返回首页"按钮(单独打开游戏时不显示) -->
 <script>
 (function () {
+  // 显示条件(任一满足):首页链接带 ?from=home / 在 App 内运行 / 从首页跳转而来
+  var fromParam = /(^|[?&])from=home(&|$)/.test(location.search || '');
+  var inApp = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
   var ref = document.referrer;
-  if (!ref) return;
-  var path = ref.replace(/^[a-z]+:\/\/[^/]+/i, '').split(/[?#]/)[0];
-  if (!/\/index\.html$/.test(path) || /\/games\//.test(path)) return;
-  var home = ref.split(/[?#]/)[0];
+  var path = ref ? ref.replace(/^[a-z]+:\/\/[^/]+/i, '').split(/[?#]/)[0] : '';
+  var fromHome = !!ref && /\/index\.html$/.test(path) && !/\/games\//.test(path);
+  if (!fromParam && !inApp && !fromHome) return;
+  var home = fromHome ? ref.split(/[?#]/)[0] : '../../index.html';
   window.DXP_HOME_URL = home; // 供游戏自己的菜单使用
   var b = document.createElement('a');
   b.href = home; b.textContent = '🏠 首页'; b.title = '返回游戏首页';

@@ -1,6 +1,6 @@
 {
   "name": "dxp-game-app",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "private": true,
   "description": "三款儿童益智游戏的安卓壳(WebView)",
   "scripts": {

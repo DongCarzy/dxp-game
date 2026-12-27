@@ -614,6 +614,7 @@ async function test3D() {
   window.close();
 
   // 首帧探针：上下文存在但像素全透明（无头/驱动残缺）→ 回退 DOM
+  storage.removeItem('mcv.session');
   ({ window, document: doc } = boot(storage));
   await sleep(50);
   const r2 = installMockThree(window);

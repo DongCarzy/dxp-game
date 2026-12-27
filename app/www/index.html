@@ -53,7 +53,34 @@
   .mcv .tag  { background: #b45309; }
   .lbf .icon { background: linear-gradient(135deg, #f59e0b, #ef4444); }
   .lbf .tag  { background: #dc2626; }
-  .footer { margin-top: 26px; font-size: 12px; opacity: .5; }
+  .footer { margin-top: 26px; font-size: 12px; opacity: .5; text-align: center; }
+  #app-version { display: block; margin-top: 6px; }
+  #app-version[hidden] { display: none; }
+  #app-version button {
+    border: 0; background: none; font: inherit; color: inherit; opacity: inherit;
+    cursor: pointer; text-decoration: underline dotted; padding: 0; margin-left: 4px;
+  }
+
+  /* App 内的版本更新提示条（网页版会隐藏） */
+  #update-bar {
+    width: 100%; max-width: 480px; margin-top: 22px;
+    background: #fff; border-radius: 18px; padding: 14px 16px;
+    box-shadow: 0 8px 20px rgba(67,20,7,.10);
+    display: flex; flex-direction: column; gap: 10px; align-items: stretch;
+  }
+  #update-bar[hidden] { display: none; }
+  #update-text { font-size: 14px; line-height: 1.5; }
+  #update-btn {
+    align-self: flex-end; border: 0; cursor: pointer;
+    background: #f59e0b; color: #fff; font-weight: 700; font-size: 14px;
+    padding: 8px 18px; border-radius: 999px;
+    box-shadow: inset 0 -3px 0 rgba(0,0,0,.15);
+  }
+  #update-btn:active { transform: scale(.96); }
+  #update-btn[disabled] { opacity: .6; }
+  #update-btn[hidden] { display: none; }
+  #update-progress { width: 100%; height: 8px; }
+  #update-progress[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -89,6 +116,16 @@
     </a>
   </div>
 
-  <div class="footer">适合 6-10 岁小朋友 · 没有失败,慢慢想</div>
+  <div id="update-bar" hidden>
+    <div id="update-text">发现新版本</div>
+    <progress id="update-progress" hidden></progress>
+    <button id="update-btn" type="button" hidden>立即更新</button>
+  </div>
+
+  <div class="footer">适合 6-10 岁小朋友 · 没有失败,慢慢想
+    <span id="app-version" hidden></span>
+  </div>
+
+  <script src="update.js"></script>
 </body>
 </html>

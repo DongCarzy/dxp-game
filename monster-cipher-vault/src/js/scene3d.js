@@ -1,12 +1,20 @@
 /*
  * 怪兽密码箱 —— CSS 3D 之外的 Three.js 增强（GDD 10.3，可选）
  * - 只替换主视觉区的宝箱与怪兽；插槽/键盘/历史仍为 DOM
- * - Three.js 按需从 CDN 懒加载；不支持 WebGL 或加载失败时回退到 DOM 版本
+ * - Three.js 优先从本地 vendor/three.min.js 加载（离线可用）；本地失败再回退 CDN；都不行则回退到 DOM 版本
  * - 像素比上限 1.5；简单插值动画；可拖动旋转主视觉
  */
 (function (root) {
   'use strict';
   const CDN = 'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';
+  // 本地副本：与本文件同目录结构下的 ../vendor/three.min.js（相对 index.html 为 vendor/three.min.js）
+  const LOCAL = (function () {
+    try {
+      const me = document.currentScript;
+      if (me && me.src) return me.src.replace(/\/js\/scene3d\.js.*$/, '/vendor/three.min.js');
+    } catch (e) { /* ignore */ }
+    return 'vendor/three.min.js';
+  })();
   const LOAD_TIMEOUT = 10000;
 
   let loading = null;
@@ -21,13 +29,10 @@
     }
   }
 
-  /** 懒加载 Three.js（全局 THREE），只加载一次 */
-  function load() {
-    if (root.THREE) return Promise.resolve(root.THREE);
-    if (loading) return loading;
-    loading = new Promise((resolve, reject) => {
+  function inject(src) {
+    return new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = CDN;
+      s.src = src;
       s.async = true;
       let settled = false;
       const timer = setTimeout(() => done(new Error('timeout')), LOAD_TIMEOUT);
@@ -36,20 +41,26 @@
         settled = true;
         clearTimeout(timer);
         s.onload = s.onerror = null;
-        if (err) {
-          loading = null;
-          reject(err);
-        } else if (root.THREE) {
-          resolve(root.THREE);
-        } else {
-          loading = null;
-          reject(new Error('THREE missing'));
-        }
+        if (err) reject(err);
+        else if (root.THREE) resolve(root.THREE);
+        else reject(new Error('THREE missing'));
       }
       s.onload = () => done(null);
       s.onerror = () => done(new Error('network'));
       document.head.appendChild(s);
     });
+  }
+
+  /** 懒加载 Three.js（全局 THREE），只加载一次；先本地，后 CDN */
+  function load() {
+    if (root.THREE) return Promise.resolve(root.THREE);
+    if (loading) return loading;
+    loading = inject(LOCAL)
+      .catch(function () { return inject(CDN); })
+      .catch(function (err) {
+        loading = null;
+        throw err;
+      });
     return loading;
   }
 
@@ -59,7 +70,7 @@
     const INK = 0x431407;
     const COL = {
       wood: 0x92400e,
-      woodLight: 0xd97706,
+      woodLight: 0xb45309,
       metal: 0xfbbf24,
       cream: 0xfff7ed,
       panel: 0xfef3c7,
@@ -72,8 +83,8 @@
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
-    camera.position.set(0, 2.4, 7.4);
-    camera.lookAt(0, 0.7, 0);
+    camera.position.set(0, 2.7, 8.4);
+    camera.lookAt(0, 1.05, 0);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(root.devicePixelRatio || 1, 1.5));
@@ -84,12 +95,12 @@
     container.appendChild(renderer.domElement);
 
     // 工坊灯光：环境半球光 + 主方向光 + 暖色点光（开箱时点光变亮形成“金光”）
-    const hemi = new THREE.HemisphereLight(0xfff7ed, 0xd97706, 0.95);
+    const hemi = new THREE.HemisphereLight(0xfff7ed, 0xd97706, 0.6);
     scene.add(hemi);
-    const sun = new THREE.DirectionalLight(0xffffff, 0.8);
+    const sun = new THREE.DirectionalLight(0xffffff, 0.55);
     sun.position.set(3, 6, 4);
     scene.add(sun);
-    const bulb = new THREE.PointLight(0xfbbf24, 0.5, 14);
+    const bulb = new THREE.PointLight(0xfbbf24, 0.4, 14);
     bulb.position.set(0, 3.2, 2.5);
     scene.add(bulb);
     const glow = new THREE.PointLight(0xffd166, 0, 6);
@@ -99,7 +110,7 @@
     // 地面：柔和的奶油色圆盘（接收阴影的视觉替代）
     const ground = new THREE.Mesh(
       new THREE.CylinderGeometry(3.6, 3.6, 0.08, 48),
-      new THREE.MeshStandardMaterial({ color: COL.panel, roughness: 1 })
+      new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 1 })
     );
     ground.position.y = -0.05;
     scene.add(ground);
@@ -163,6 +174,7 @@
     /* ---------- 怪兽（基础几何拼装） ---------- */
     const monster = new THREE.Group();
     monster.position.set(-1.75, 0, 0.3);
+    monster.rotation.y = 0.35;
     rootGroup.add(monster);
     const mColor = (o.monsterColor && parseInt(o.monsterColor.replace('#', ''), 16)) || 0x3b82f6;
     const skinMat = mat(mColor, { roughness: 0.55 });
@@ -213,8 +225,8 @@
       tail.rotation.set(1.3, 0, -0.5);
       monster.add(tail);
     } else if (monsterId === 'owl') {
-      const hatMat = mat(0xb45309);
-      const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.08, 24), hatMat);
+      const hatMat = mat(0x78350f);
+      const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.08, 24), mat(0x92400e));
       brim.position.set(0, 1.86, 0);
       monster.add(brim);
       const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.5, 0.5, 24), hatMat);
@@ -229,7 +241,7 @@
       monster.add(beak);
       mouth.visible = false;
       for (let i = -1; i <= 1; i += 2) {
-        const wing = new THREE.Mesh(new THREE.SphereGeometry(0.4, 16, 16), mat(0xb45309));
+        const wing = new THREE.Mesh(new THREE.SphereGeometry(0.4, 16, 16), mat(0x92400e));
         wing.position.set(i * 0.9, 0.95, 0);
         wing.scale.set(0.45, 1.0, 0.8);
         monster.add(wing);
@@ -244,10 +256,10 @@
       rootGroup.add(bar);
       const wingMat = mat(0x5b21b6);
       for (let i = -1; i <= 1; i += 2) {
-        const wing = new THREE.Mesh(new THREE.ConeGeometry(0.6, 1.5, 4), wingMat);
-        wing.position.set(i * 1.05, 1.0, 0);
-        wing.rotation.set(0, 0, i * -1.3);
-        wing.scale.set(0.25, 1, 1);
+        const wing = new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.6, 4), wingMat);
+        wing.position.set(i * 1.1, 1.0, 0);
+        wing.rotation.set(0, 0, i * -1.2);
+        wing.scale.set(1, 1, 0.22);
         monster.add(wing);
       }
       for (let i = -1; i <= 1; i += 2) {
@@ -376,7 +388,7 @@
       const bob = Math.sin(t * 2.2) * 0.05;
       let y = baseY + (isBat ? -bob : bob);
       let rotZ = isBat ? Math.PI : 0;
-      let rotY = 0;
+      let rotY = 0.35;
       let tx = monster.position.x;
       if (mood === 'happy' && t < moodUntil) {
         y += Math.abs(Math.sin(t * 9)) * 0.35;
@@ -449,7 +461,7 @@
         after(600, () => burst(12));
       },
       half() {
-        lidTarget.x = -0.38;
+        lidTarget.x = -0.6;
         setMood('silly', 2600);
       },
       shake() {
@@ -509,5 +521,5 @@
     return api;
   }
   root.MCV = root.MCV || {};
-  root.MCV.scene3d = { supported, load, create, CDN };
+  root.MCV.scene3d = { supported, load, create, LOCAL, CDN };
 })(window);

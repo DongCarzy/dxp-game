@@ -59,12 +59,11 @@ export function drawGround(ctx, cols, rows) {
 // 零件（均为顶视，朝向默认向右，通过 withRotation 旋转）
 // ---------------------------------------------------------------------------
 export function drawPart(ctx, part, opts) {
-  const { tick = 0, t = 0, running = false, time = 0, hover = false } = opts;
+  const { tick = 0, t = 0, running = false, time = 0, hover = false, noShadow = false } = opts;
   const cx = part.x * T + T / 2, cy = part.y * T + T / 2;
   ctx.save();
   // 右下投影（光源左上）
-  ctx.fillStyle = C.shadow;
-  rr(ctx, part.x * T + 7, part.y * T + 9, T - 10, T - 10, 12); ctx.fill();
+  if (!noShadow) { ctx.fillStyle = C.shadow; rr(ctx, part.x * T + 7, part.y * T + 9, T - 10, T - 10, 12); ctx.fill(); }
   switch (part.type) {
     case 'conveyor': drawConveyor(ctx, cx, cy, part.dir, tick, t, running); break;
     case 'spawner': drawSpawner(ctx, part, cx, cy); break;

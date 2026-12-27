@@ -2,6 +2,7 @@
 import { T, C, drawGround, drawPart, drawItem, drawIngredientIcon, drawMonster, drawAssemblerLayers, drawSmoke } from './art.js';
 import { itemPositions } from '../core/engine.js';
 import { PART_DEFS } from '../core/parts.js';
+import { drawIsoBoard, isoBoardSize, isoCellFromEvent } from './iso.js';
 
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
@@ -17,10 +18,11 @@ export class Renderer {
     this.tickMs = 500;
     this.scale = 1;
     this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    this.mode = 'flat'; // flat | iso
   }
 
   resize(state, availW, availH) {
-    const w = state.cols * T, h = state.rows * T;
+    const { w, h } = this.mode === 'iso' ? isoBoardSize(state) : { w: state.cols * T, h: state.rows * T };
     const scale = Math.max(0.5, Math.min(availW / w, availH / h));
     this.scale = scale;
     const cssW = Math.floor(w * scale), cssH = Math.floor(h * scale);
@@ -33,6 +35,7 @@ export class Renderer {
   }
 
   cellFromEvent(state, ev) {
+    if (this.mode === 'iso') return isoCellFromEvent(state, this, ev, this.canvas);
     const rect = this.canvas.getBoundingClientRect();
     const x = (ev.clientX - rect.left) / this.scale / T;
     const y = (ev.clientY - rect.top) / this.scale / T;
@@ -55,7 +58,7 @@ export class Renderer {
 
   handleEvent(state, e) {
     const now = performance.now();
-    const at = (x, y) => ({ x: x * T + T / 2, y: y * T + T / 2 });
+    const at = (x, y) => ({ gx: x + 0.5, gy: y + 0.5 });
     switch (e.type) {
       case 'deliver': {
         const p = this.prev.get(e.itemId);
@@ -84,8 +87,42 @@ export class Renderer {
   burst(at, color, n, kind) {
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2, sp = 40 + Math.random() * 90;
-      this.particles.push({ x: at.x, y: at.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, life: 600 + Math.random() * 300, born: performance.now(), color, kind, size: 3 + Math.random() * 3 });
+      this.particles.push({ gx: at.gx, gy: at.gy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, life: 600 + Math.random() * 300, born: performance.now(), color, kind, size: 3 + Math.random() * 3 });
     }
+  }
+  /** 把格子坐标交给投影函数得到屏幕坐标后的粒子绘制（flat 与 iso 共用） */
+  drawParticlesAt(ctx, now, projectCell) {
+    this.effects = this.effects.filter((f) => now - f.t0 < 700);
+    for (const f of this.effects) {
+      const k = Math.min(1, (now - f.t0) / 600);
+      const pp = projectCell(f.x, f.y);
+      if (f.type === 'vanish') { ctx.save(); ctx.globalAlpha = 1 - k; drawItem(ctx, f.item, pp.x, pp.y, 15 * (1 - k * 0.6), false, now); ctx.restore(); }
+      else if (f.type === 'fly') {
+        const x = pp.x + (0 - pp.x) * k * 0.5, y = pp.y + (-260 - pp.y) * k;
+        ctx.save(); ctx.globalAlpha = 1 - k * 0.6; drawItem(ctx, f.item, x, y, 15 * (1 + 0.3 * Math.sin(k * Math.PI)), false, now); ctx.restore();
+      }
+      else if (f.type === 'ring') { ctx.save(); ctx.globalAlpha = 1 - k; ctx.strokeStyle = C.arrow; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(pp.x, pp.y, 10 + k * 30, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+    }
+    this.particles = this.particles.filter((p) => now - p.born < p.life);
+    for (const p of this.particles) {
+      const k = (now - p.born) / p.life;
+      const base = projectCell(p.gx, p.gy);
+      const x = base.x + p.vx * k, y = base.y + p.vy * k + 120 * k * k;
+      ctx.save(); ctx.globalAlpha = 1 - k; ctx.fillStyle = p.color;
+      if (p.kind === 'star') { ctx.beginPath(); for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 - Math.PI / 2; const a2 = a + Math.PI / 5; ctx.lineTo(x + Math.cos(a) * p.size, y + Math.sin(a) * p.size); ctx.lineTo(x + Math.cos(a2) * p.size * 0.5, y + Math.sin(a2) * p.size * 0.5); } ctx.closePath(); ctx.fill(); }
+      else if (p.kind === 'flame') { ctx.beginPath(); ctx.moveTo(x, y - p.size * 2); ctx.quadraticCurveTo(x + p.size, y, x, y + p.size); ctx.quadraticCurveTo(x - p.size, y, x, y - p.size * 2); ctx.fill(); }
+      else { ctx.beginPath(); ctx.arc(x, y, p.size * (1 - k * 0.5), 0, Math.PI * 2); ctx.fill(); }
+      ctx.restore();
+    }
+  }
+
+  drawBlockedBubble(ctx, cx, cy) {
+    ctx.save();
+    ctx.fillStyle = C.blocked; ctx.beginPath(); ctx.arc(cx, cy, 11, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = C.white; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - 3, cy + 12); ctx.lineTo(cx, cy + 17); ctx.lineTo(cx + 3, cy + 12); ctx.fill();
+    ctx.fillStyle = C.white; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', cx, cy + 1);
+    ctx.restore();
   }
 
   /** 主绘制。view: { hover, ghost, hints, selectedTool, time } */
@@ -93,6 +130,7 @@ export class Renderer {
     const ctx = this.ctx;
     const t = Math.min(1, (now - this.tickStart) / this.tickMs);
     const lt = ease(t);
+    if (this.mode === 'iso') { drawIsoBoard(this, state, view, now, lt); return; }
     ctx.setTransform(this.dpr * this.scale, 0, 0, this.dpr * this.scale, 0, 0);
     ctx.clearRect(0, 0, state.cols * T, state.rows * T);
     drawGround(ctx, state.cols, state.rows);
@@ -148,13 +186,7 @@ export class Renderer {
         if (n < 3) continue;
         const [x, y] = k.split(',').map(Number);
         const bounce = Math.sin(now / 150) * 3;
-        const cx = x * T + T / 2 + 14, cy = y * T + 8 - bounce;
-        ctx.save();
-        ctx.fillStyle = C.blocked; ctx.beginPath(); ctx.arc(cx, cy, 11, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = C.white; ctx.lineWidth = 1.5; ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(cx - 3, cy + 12); ctx.lineTo(cx, cy + 17); ctx.lineTo(cx + 3, cy + 12); ctx.fill();
-        ctx.fillStyle = C.white; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', cx, cy + 1);
-        ctx.restore();
+        this.drawBlockedBubble(ctx, x * T + T / 2 + 14, y * T + 8 - bounce);
       }
     }
 
@@ -177,31 +209,7 @@ export class Renderer {
   }
 
   drawParticles(ctx, now) {
-    this.effects = this.effects.filter((f) => now - f.t0 < 700);
-    for (const f of this.effects) {
-      const k = Math.min(1, (now - f.t0) / 600);
-      const px = f.x * T + T / 2, py = f.y * T + T / 2;
-      if (f.type === 'vanish') { ctx.save(); ctx.globalAlpha = 1 - k; drawItem(ctx, f.item, px, py, 15 * (1 - k * 0.6), false, now); ctx.restore(); }
-      else if (f.type === 'fly') {
-        const tx = 0, ty = -300; // 飞向订单栏（画布上方）
-        const x = px + (tx - px) * k, y = py + (ty - py) * k;
-        ctx.save(); ctx.globalAlpha = 1 - k * 0.6; drawItem(ctx, f.item, x, y, 15 * (1 + 0.3 * Math.sin(k * Math.PI)), false, now); ctx.restore();
-      }
-      else if (f.type === 'ring') {
-        ctx.save(); ctx.globalAlpha = 1 - k; ctx.strokeStyle = C.arrow; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.arc(px, py, 10 + k * 30, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-      }
-    }
-    this.particles = this.particles.filter((p) => now - p.born < p.life);
-    for (const p of this.particles) {
-      const k = (now - p.born) / p.life;
-      const x = p.x + p.vx * k, y = p.y + p.vy * k + 120 * k * k;
-      ctx.save(); ctx.globalAlpha = 1 - k; ctx.fillStyle = p.color;
-      if (p.kind === 'star') { ctx.beginPath(); for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 - Math.PI / 2; const a2 = a + Math.PI / 5; ctx.lineTo(x + Math.cos(a) * p.size, y + Math.sin(a) * p.size); ctx.lineTo(x + Math.cos(a2) * p.size * 0.5, y + Math.sin(a2) * p.size * 0.5); } ctx.closePath(); ctx.fill(); }
-      else if (p.kind === 'flame') { ctx.beginPath(); ctx.moveTo(x, y - p.size * 2); ctx.quadraticCurveTo(x + p.size, y, x, y + p.size); ctx.quadraticCurveTo(x - p.size, y, x, y - p.size * 2); ctx.fill(); }
-      else { ctx.beginPath(); ctx.arc(x, y, p.size * (1 - k * 0.5), 0, Math.PI * 2); ctx.fill(); }
-      ctx.restore();
-    }
+    this.drawParticlesAt(ctx, now, (gx, gy) => ({ x: gx * T, y: gy * T }));
   }
 
   /** 订单栏小图标：堆叠图标 */

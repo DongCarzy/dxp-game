@@ -21,7 +21,8 @@
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { height: 100%; margin: 0; }
+html { height: 100%; }
+body { min-height: 100%; margin: 0; }
 body {
   font-family: var(--font);
   color: var(--ink);
@@ -318,7 +319,7 @@ button:disabled { cursor: default; }
 .chest.idle, .chest.half, .chest.open { transition: none; }
 .chest.open .lid, .chest.half .lid { animation: none; }
 .chest.open .lid { transform: rotateX(-60deg); }
-.chest.half .lid { transform: rotateX(-22deg); }
+.chest.half .lid { transform: rotateX(-35deg); }
 .chest .inside {
   position: absolute; left: 6px; right: 6px; top: 44px; height: 30px;
   background: radial-gradient(ellipse at 50% 100%, #fef3c7 0%, #b45309 80%);
@@ -582,16 +583,16 @@ button:disabled { cursor: default; }
 /* ---------------- 图鉴 ---------------- */
 .museum { padding: 0 12px 24px; }
 .museum-count { font-size: 13px; font-weight: 700; background: var(--ink); color: #fff7ed; padding: 2px 8px; border-radius: 10px; }
-.badges { display: flex; gap: 6px; overflow-x: auto; padding: 10px 2px; }
+.badges { display: flex; gap: 6px; overflow-x: auto; padding: 10px 2px; flex: 0 0 auto; }
 .badge {
-  flex: 0 0 auto; width: 72px; text-align: center; padding: 6px 2px;
+  flex: 0 0 auto; width: 72px; min-height: 66px; text-align: center; padding: 6px 2px;
   background: #fff7ed; border: 2px solid var(--metal); border-radius: 12px;
 }
 .badge.locked { opacity: 0.45; filter: grayscale(1); }
 .badge.daily { border-color: var(--yellow); background: #fffbeb; }
 .badge-icon { font-size: 22px; }
 .badge-name { font-size: 11px; font-weight: 700; }
-.set { margin-top: 8px; }
+.set { margin-top: 8px; flex: 0 0 auto; }
 .set header { display: flex; align-items: center; gap: 8px; }
 .set-monster { width: 52px; height: 52px; }
 .set-monster .monster-svg { width: 100%; height: 100%; }

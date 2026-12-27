@@ -40,6 +40,7 @@ canvas#board { border-radius: 16px; box-shadow: 0 4px 16px rgba(67,20,7,0.15), i
 .ctrl { width: 52px; height: 52px; border-radius: 14px; background: var(--btn); font-size: 22px; display: grid; place-items: center; box-shadow: 0 3px 0 var(--btn-dark); }
 .ctrl:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--btn-dark); }
 .ctrl:disabled { opacity: 0.4; box-shadow: none; }
+.ctrl.on { background: #dbeafe; box-shadow: 0 3px 0 var(--blue); }
 .ctrl.primary { background: var(--green); color: white; box-shadow: 0 3px 0 #166534; width: 72px; }
 .ctrl.stop { background: var(--red); color: white; box-shadow: 0 3px 0 #b91c1c; width: 72px; }
 .speed { display: flex; background: rgba(255,255,255,0.15); border-radius: 12px; overflow: hidden; }

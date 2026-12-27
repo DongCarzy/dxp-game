@@ -25,7 +25,15 @@ npm run test:e2e       # jsdom 真实加载 index.html 模拟点击：提交 →
 - `src/js/app.js` — 主程序：状态机、渲染、提交与线索灯动画、草稿标记、道具、存档
 - `src/js/storage.js` — localStorage 封装（`mcv.progress / museum / achievements / session / settings`）
 - `src/js/audio.js` — Web Audio 合成音效
-- `tests/` — 单元测试与 e2e 测试
+- `tests/` — 单元测试、e2e 测试、`shot.html` 截图辅助页
+
+## 截图（视觉自检）
+```bash
+FF=/Applications/Firefox.app/Contents/MacOS/firefox
+"$FF" --headless --profile /tmp/ffprof --window-size=480,1000 --screenshot /tmp/home.png "file://$PWD/src/index.html"
+# 各状态：state=game|lost|museum|rules|game3d，mode=apprentice|detective|master|endless；no3d=1 强制 DOM 版；noanim=1 关闭动画；copy3d=1 把 WebGL 画面复制到 2D canvas（headless 不合成 WebGL）
+"$FF" --headless --profile /tmp/ffprof --window-size=480,1000 --screenshot /tmp/game3d.png "file://$PWD/tests/shot.html?state=game3d&mode=master&copy3d=1"
+```
 
 ## 已实现（M1–M6）
 - M1 `evaluateGuess` 两遍扫描法 + 7 条 GDD 用例（含重复图案边界）

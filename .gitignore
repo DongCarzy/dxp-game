@@ -13,3 +13,6 @@ Thumbs.db
 # 日志与临时文件
 *.log
 npm-debug.log*
+
+# APK 发布的临时目录(由 deploy/publish-apk.sh 生成)
+deploy/site/

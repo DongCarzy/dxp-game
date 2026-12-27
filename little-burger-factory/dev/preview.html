@@ -23,6 +23,7 @@
         <button class="ctrl" id="btn-undo" title="撤销 (Ctrl+Z)">↶</button>
         <button class="ctrl" id="btn-redo" title="重做 (Ctrl+Y)">↷</button>
         <button class="ctrl" id="btn-rotate" title="旋转预览 (R)">⟳</button>
+        <button class="ctrl" id="btn-view" title="切换 2D / 2.5D 视角">2.5D</button>
         <div class="speed" id="speed">
           <button data-speed="1" class="on">1×</button><button data-speed="2">2×</button><button data-speed="3">3×</button>
         </div>
@@ -61,6 +62,7 @@
     if (!layout && q.get('solve')) layout = layoutOf(id);
     if (layout) for (const l of layout) placePart(app.state, l.x, l.y, l.type, l.dir);
     app.renderTools(); app.updateHud();
+    if (q.get('view') === 'iso') { app.renderer.mode = 'iso'; app.renderer.resize(app.state, 1100, 820); }
     if (q.get('ticks')) {
       startRun(app.state);
       app.tickMs = 500; app.nextTickAt = Infinity;
@@ -73,6 +75,8 @@
       document.title = 'phase=' + app.state.phase + ' layout=' + btoa(JSON.stringify(serializeLayout(app.state)));
     }
   </script>
+</body>
+</html>
 </body>
 </html>
 </body>

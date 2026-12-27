@@ -16,9 +16,10 @@ const $ = (id) => document.getElementById(id);
 export class App {
   constructor() {
     this.sfx = new Sfx();
-    this.settings = store.get('lbf.settings', { sound: true, speed: 1 });
+    this.settings = store.get('lbf.settings', { sound: true, speed: 1, view: 'flat' });
     this.sfx.enabled = this.settings.sound;
     this.renderer = new Renderer($('board'));
+    this.renderer.mode = this.settings.view === 'iso' ? 'iso' : 'flat';
     this.state = null;
     this.history = [];
     this.redoStack = [];
@@ -452,6 +453,10 @@ export class App {
     $('btn-undo').addEventListener('click', () => this.undo());
     $('btn-redo').addEventListener('click', () => this.redo());
     $('btn-rotate').addEventListener('click', () => { this.placeDir = rotateCW(this.placeDir); this.sfx.rotate(); });
+    const viewBtn = $('btn-view');
+    const syncView = () => { viewBtn.classList.toggle('on', this.renderer.mode === 'iso'); viewBtn.textContent = this.renderer.mode === 'iso' ? '2D' : '2.5D'; };
+    viewBtn.addEventListener('click', () => { this.renderer.mode = this.renderer.mode === 'iso' ? 'flat' : 'iso'; this.settings.view = this.renderer.mode; store.set('lbf.settings', this.settings); this._lastSize = null; this.resize(); this.sfx.rotate(); syncView(); });
+    syncView();
     $('btn-back').addEventListener('click', () => { this.sfx.stop(); this.showLevelSelect(); });
     $('speed').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
       this.speed = Number(b.dataset.speed);

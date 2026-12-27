@@ -4,6 +4,7 @@ import { drawPartIcon } from './render/sprites.js';
 import { COLOR_HEX, COLOR_NAME, Y, M, C, R, G, B, W } from './core/color.js';
 import { PART_NAME, invKey } from './scene.js';
 import { SKINS, skinUnlocked } from './skins.js';
+import { CHAPTERS, CHAPTER_IDS, chapterOf } from './levels/index.js';
 import { SANDBOX_NAME } from './levels/sandbox.js';
 
 const TAU = Math.PI * 2;
@@ -441,85 +442,119 @@ export function drawRing(ctx, ui, app, session) {
 export function drawMenu(ctx, ui, app) {
   ctx.fillStyle = 'rgba(2,6,23,0.55)';
   ctx.fillRect(0, 0, 1280, 720);
+  const total = app.profile.totalStars || 0;
+
+  // ===== 顶部:标题 + 星星总数 + 声音开关 =====
   ctx.save();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = font(56, 800);
+  ctx.font = font(40, 800);
   ctx.shadowColor = PAL.accent;
-  ctx.shadowBlur = 30;
-  const tg = ctx.createLinearGradient(440, 0, 840, 0);
+  ctx.shadowBlur = 24;
+  const tg = ctx.createLinearGradient(500, 0, 780, 0);
   tg.addColorStop(0, '#ff3366');
   tg.addColorStop(0.5, '#ffff33');
   tg.addColorStop(1, '#3399ff');
   ctx.fillStyle = tg;
-  ctx.fillText('光影魔法师', 640, 96);
+  ctx.fillText('光影魔法师', 640, 44);
   ctx.shadowBlur = 0;
-  ctx.font = font(20, 600);
+  ctx.font = font(15, 600);
   ctx.fillStyle = PAL.textDim;
-  ctx.fillText('让每一朵魔法花都亮起来 · 没有失败,慢慢想', 640, 140);
+  ctx.fillText('让每一朵魔法花都亮起来 · 没有失败,慢慢想', 640, 76);
   ctx.restore();
+  text(ctx, `★ ${total}`, 1148, 44, 20, PAL.accent, 'center', 800);
+  text(ctx, `共 ${app.levels.length * 3} 颗`, 1148, 70, 12, PAL.textDim, 'center', 600);
+  ui.button(ctx, app, { id: 'menuSound', x: 1216, y: 22, w: 48, h: 48, icon: app.settings.sound ? ICONS.sound : ICONS.soundOff, kind: 'ghost', onClick: () => app.toggleSound() });
 
-  // 三色光球装饰
-  const orbs = [
-    { x: 640 - 150, c: 1 },
-    { x: 640, c: 2 },
-    { x: 640 + 150, c: 4 },
-  ];
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-  for (const o of orbs) {
-    const g = ctx.createRadialGradient(o.x, 178, 0, o.x, 178, 34);
-    g.addColorStop(0, COLOR_HEX[o.c]);
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.globalAlpha = 0.35 + 0.25 * Math.sin(app.time * 2 + o.x);
-    ctx.fillStyle = g;
-    ctx.fillRect(o.x - 34, 144, 68, 68);
-  }
-  ctx.restore();
+  // ===== 章节标签(每章 4 关,一页一章) =====
+  const tabW = 150;
+  const tabGap = 12;
+  const tabY = 104;
+  const tabH = 44;
+  const tabX0 = 640 - (CHAPTER_IDS.length * tabW + (CHAPTER_IDS.length - 1) * tabGap) / 2;
+  CHAPTER_IDS.forEach((cid, i) => {
+    const x = tabX0 + i * (tabW + tabGap);
+    const active = app.menuChapter === cid;
+    const lv = app.levels.filter((l) => chapterOf(l) === cid);
+    const done = lv.filter((l) => (app.levelStats[l.levelId].stars || 0) > 0).length;
+    ui.button(ctx, app, {
+      id: `chapter${cid}`,
+      x, y: tabY, w: tabW, h: tabH,
+      label: `${cid}  ${CHAPTERS[cid]}`,
+      kind: active ? 'primary' : 'wood',
+      small: true,
+      onClick: () => { app.menuChapter = cid; app.audio.click(); },
+    });
+    text(ctx, `${done}/${lv.length}`, x + tabW - 10, tabY + tabH - 10, 11, active ? '#78350f' : 'rgba(226,232,240,0.65)', 'right', 700);
+  });
 
-  // 关卡卡片:两行,每行 6 个
-  const n = app.levels.length;
-  const perRow = 6;
-  const cw = 140;
-  const chh = 120;
-  const gap = 16;
-  const x0 = 640 - (perRow * cw + (perRow - 1) * gap) / 2;
-  const y0 = 210;
-  app.levels.forEach((lvl, i) => {
+  // ===== 本章关卡:一行 4 张大卡片 =====
+  const levels = app.levels.filter((l) => chapterOf(l) === app.menuChapter);
+  const cw = 232;
+  const chh = 176;
+  const gap = 24;
+  const x0 = 640 - (levels.length * cw + (levels.length - 1) * gap) / 2;
+  const y0 = 176;
+  levels.forEach((lvl, i) => {
     const st = app.levelStats[lvl.levelId] || { stars: 0 };
-    const col = i % perRow;
-    const row = Math.floor(i / perRow);
-    const x = x0 + col * (cw + gap);
-    const y = y0 + row * (chh + 12);
+    const x = x0 + i * (cw + gap);
+    const y = y0;
     const g = ctx.createLinearGradient(0, y, 0, y + chh);
     g.addColorStop(0, PAL.woodHi);
     g.addColorStop(1, PAL.wood);
     ctx.fillStyle = g;
-    rr(ctx, x, y, cw, chh, 16);
+    rr(ctx, x, y, cw, chh, 20);
     ctx.fill();
     ctx.strokeStyle = st.stars > 0 ? PAL.accent : PAL.woodDark;
     ctx.lineWidth = st.stars === 3 ? 4 : 2.5;
     ctx.stroke();
-    text(ctx, `${lvl.levelId}`, x + cw / 2, y + 32, 30, '#2b1d12', 'center', 800);
-    text(ctx, lvl.title, x + cw / 2, y + 66, 15, '#2b1d12', 'center', 700);
-    for (let k = 0; k < 3; k++) star(ctx, x + cw / 2 + (k - 1) * 24, y + 94, 10, k < st.stars);
+    // 关卡号
+    text(ctx, `${lvl.levelId}`, x + cw / 2, y + 54, 48, '#2b1d12', 'center', 800);
+    // 标题
+    text(ctx, lvl.title, x + cw / 2, y + 104, 19, '#2b1d12', 'center', 700);
+    // 星级
+    for (let k = 0; k < 3; k++) star(ctx, x + cw / 2 + (k - 1) * 30, y + 142, 12, k < st.stars);
+    // 尚未通关的小标记
+    if (st.stars === 0) {
+      ctx.fillStyle = 'rgba(255,205,51,0.95)';
+      rr(ctx, x + cw - 44, y + 10, 34, 20, 10);
+      ctx.fill();
+      text(ctx, '新', x + cw - 27, y + 20, 12, '#431407', 'center', 800);
+    }
     ui.buttons.push({ id: `level${lvl.levelId}`, hx: x, hy: y, hw: cw, hh: chh, onClick: () => app.startLevel(lvl.levelId) });
   });
 
-  // 装饰皮肤(星星解锁)
-  const total = app.profile.totalStars || 0;
-  text(ctx, `★ ${total}`, 1180, 96, 20, PAL.accent, 'center', 800);
-  const skinRow = (kind, items, x, label) => {
-    text(ctx, label, x, 486, 15, PAL.textDim, 'left', 700);
-    let bx = x;
+  // ===== 自由创造(沙盒) =====
+  {
+    const unlocked = app.sandboxUnlocked();
+    const w = 460;
+    const x = 640 - w / 2;
+    const y = 386;
+    const g2 = ctx.createLinearGradient(0, y, 0, y + 40);
+    g2.addColorStop(0, unlocked ? '#fcd34d' : '#475569');
+    g2.addColorStop(1, unlocked ? PAL.accent : '#334155');
+    ctx.fillStyle = g2;
+    rr(ctx, x, y, w, 40, 20);
+    ctx.fill();
+    ctx.strokeStyle = unlocked ? PAL.accentDark : '#1e293b';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ui.buttons.push({ id: 'sandbox', hx: x, hy: y, hw: w, hh: 40, disabled: !unlocked, onClick: () => app.startSandbox() });
+    text(ctx, unlocked ? '✨ 自由创造:任意摆放元件,生成分享码' : '🔒 自由创造:通关第 4 关后解锁', 640, y + 20, 15, unlocked ? '#1f2937' : '#cbd5e1', 'center', 700);
+  }
+
+  // ===== 装饰皮肤(星星解锁):左右两组 =====
+  const skinRow = (kind, items, labelX, label) => {
+    text(ctx, label, labelX, 470, 15, PAL.textDim, 'left', 700);
+    let bx = labelX + 54;
     for (const sk of items) {
       const un = skinUnlocked(sk, total);
       const cur = app.profile[kind] === sk.id;
-      const w = 110;
+      const w = 128;
       ui.button(ctx, app, {
         id: `skin-${kind}-${sk.id}`,
         x: bx,
-        y: 496,
+        y: 450,
         w,
         h: 40,
         label: un ? sk.name + (cur ? ' ✓' : '') : `🔒 ${sk.name} ★${sk.need}`,
@@ -531,32 +566,26 @@ export function drawMenu(ctx, ui, app) {
       bx += w + 10;
     }
   };
-  skinRow('bg', SKINS.bg, 250, '背景');
-  skinRow('lantern', SKINS.lantern, 660, '灯笼');
-  text(ctx, '拖动元件到格子 · 点一下元件出现旋转圆环 · 光照到花朵连续亮 1 秒就会开放 · R 旋转 · Delete 收回 · Ctrl+Z 撤销', 640, 690, 14, 'rgba(226,232,240,0.5)', 'center', 600);
+  skinRow('bg', SKINS.bg, 132, '背景');
+  skinRow('lantern', SKINS.lantern, 676, '灯笼');
 
-  // 自由创造卡片
-  {
-    const unlocked = app.sandboxUnlocked();
-    const cw2 = 300;
-    const x = 640 - cw2 / 2;
-    const y = 552;
-    const g2 = ctx.createLinearGradient(0, y, 0, y + 34);
-    g2.addColorStop(0, unlocked ? '#fcd34d' : '#475569');
-    g2.addColorStop(1, unlocked ? PAL.accent : '#334155');
-    ctx.fillStyle = g2;
-    rr(ctx, x, y, cw2, 34, 17);
-    ctx.fill();
-    ctx.strokeStyle = unlocked ? PAL.accentDark : '#1e293b';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ui.buttons.push({ id: 'sandbox', hx: x, hy: y - 10, hw: cw2, hh: 54, disabled: !unlocked, onClick: () => app.startSandbox() });
-    text(ctx, unlocked ? '✨ 自由创造:任意摆放元件,生成分享码' : `🔒 自由创造:通关第 4 关后解锁`, 640, y + 17, 15, unlocked ? '#1f2937' : '#cbd5e1', 'center', 700);
+  // ===== 工具行:混色图鉴 / 导入分享码 / 旋转步进 =====
+  const tools = [
+    { id: 'menuPalette', w: 150, label: '🎨 混色图鉴', kind: 'wood', onClick: () => app.toggleColorGuide() },
+    { id: 'menuImport', w: 124, label: '导入分享码', kind: 'wood', onClick: () => app.importCode() },
+    { id: 'menuStep', w: 112, label: `旋转 ${app.settings.step}°`, kind: 'wood', onClick: () => app.toggleStep() },
+  ];
+  const tGap = 14;
+  const tw = tools.reduce((a, t) => a + t.w, 0) + tGap * (tools.length - 1);
+  let tx = 640 - tw / 2;
+  for (const t of tools) {
+    ui.button(ctx, app, { ...t, x: tx, y: 516, h: 44, small: true });
+    tx += t.w + tGap;
   }
-  ui.button(ctx, app, { id: 'menuPalette', x: 640 - 330, y: 618, w: 150, h: 44, label: '混色图鉴', icon: ICONS.palette, small: true, onClick: () => app.toggleColorGuide() });
-  ui.button(ctx, app, { id: 'menuImport', x: 640 - 170, y: 618, w: 90, h: 44, label: '导入分享码', kind: 'wood', small: true, onClick: () => app.importCode() });
-  ui.button(ctx, app, { id: 'menuSound', x: 640 - 70, y: 618, w: 44, h: 44, icon: app.settings.sound ? ICONS.sound : ICONS.soundOff, kind: 'wood', onClick: () => app.toggleSound() });
-  ui.button(ctx, app, { id: 'menuStep', x: 640 + 0, y: 618, w: 96, h: 44, label: `旋转 ${app.settings.step}°`, kind: 'wood', small: true, onClick: () => app.toggleStep() });
+
+  // ===== 玩法提示 =====
+  text(ctx, '拖动元件到格子 · 点一下元件出现旋转圆环 · 光照到花朵连续亮 1 秒就会开放', 640, 600, 15, PAL.textDim, 'center', 600);
+  text(ctx, 'R 旋转 · Delete 收回 · Ctrl+Z 撤销 · 触屏可直接点元件旋转', 640, 628, 13, 'rgba(226,232,240,0.45)', 'center', 600);
 }
 
 // ---------- 分享面板 ----------

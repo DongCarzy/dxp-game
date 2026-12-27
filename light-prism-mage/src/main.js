@@ -8,7 +8,7 @@ import { PlaySession } from './play.js';
 import { makeSandboxLevel } from './levels/sandbox.js';
 import { encodeLevel, decodeLevel, extractCode } from './share.js';
 import { AudioManager } from './audio.js';
-import { LEVELS } from './levels/index.js';
+import { LEVELS, CHAPTER_IDS, chapterOf } from './levels/index.js';
 import { loadSettings, saveSettings, loadProfile, saveProfile, loadLevelStats } from './storage.js';
 import { getSkin, skinUnlocked } from './skins.js';
 
@@ -24,6 +24,9 @@ class App {
     this.levelStats = {};
     for (const l of this.levels) this.levelStats[l.levelId] = loadLevelStats(l.levelId);
     this.profile.totalStars = this.levels.reduce((a, l) => a + (this.levelStats[l.levelId].stars || 0), 0);
+    // 选关菜单默认停在「下一关」所在章节;全部通关则停在最后一章
+    const next = this.levels.find((l) => !(this.levelStats[l.levelId].stars > 0));
+    this.menuChapter = chapterOf(next || this.levels[this.levels.length - 1]);
     this.screen = 'menu';
     this.session = null;
     this.shareOpen = false;

@@ -6,6 +6,22 @@ import { LEVEL_DATA } from './data.js';
 
 export const LEVELS = LEVEL_DATA;
 
+// 章节名称(选关菜单按章分页显示)
+export const CHAPTERS = {
+  1: '萤火森林',
+  2: '水晶洞窟',
+  3: '星空高塔',
+  4: '月光湖畔',
+  5: '彩虹工厂',
+  6: '星云迷宫',
+};
+export const CHAPTER_IDS = [...new Set(LEVELS.map((l) => l.chapter))];
+
+/** 关卡所属章节号(未标注章节的归入第 1 章) */
+export function chapterOf(level) {
+  return level.chapter || 1;
+}
+
 export function getLevel(id) {
   return LEVELS.find((l) => l.levelId === id) || null;
 }

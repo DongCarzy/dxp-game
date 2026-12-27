@@ -32,6 +32,12 @@ copy monster-cipher-vault src
 # 小小汉堡工厂:入口 index.html + src
 copy little-burger-factory index.html src
 
+# 共享 UI 层(设计令牌 / UI 原语 / SVG 图标 / 首页按钮)→ www/shared/
+rm -rf "$APP_DIR/www/shared"
+mkdir -p "$APP_DIR/www/shared"
+cp "$ROOT/shared/tokens.css" "$ROOT/shared/themes.css" "$ROOT/shared/ui.css" "$ROOT/shared/icons.js" "$ROOT/shared/home-button.js" "$APP_DIR/www/shared/"
+echo "✔ 已同步 shared/ ($(find "$APP_DIR/www/shared" -type f | wc -l | tr -d ' ') 个文件)"
+
 # 首页 + 更新脚本
 cp "$APP_DIR/home/index.html" "$APP_DIR/www/index.html"
 cp "$APP_DIR/home/update.js" "$APP_DIR/www/update.js"

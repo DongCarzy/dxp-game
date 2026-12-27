@@ -1,0 +1,41 @@
+/* =====================================================================
+ * DXP 游戏盒 · 主题覆盖(themes.css)
+ * 用法:<html data-dx-theme="night"> 或 <body data-dx-theme="night">
+ *       每款游戏用 data-dx-game="prism|vault|burger" 选择副色
+ * ===================================================================== */
+
+/* ---------- 夜晚主题(光影魔法师):颜色沿用其 GDD 7.2 调色板 ---------- */
+[data-dx-theme="night"] {
+  --dx-bg: #0f172a;
+  --dx-bg-2: #1e1b4b;
+  --dx-surface: #1e293b;
+  --dx-surface-2: #243244;
+  --dx-ink: #e2e8f0;
+  --dx-ink-soft: rgba(226, 232, 240, 0.72);
+  --dx-ink-muted: rgba(226, 232, 240, 0.5);
+  --dx-border: #64748b;
+
+  --dx-primary: #fbbf24;
+  --dx-primary-hi: #fde68a;
+  --dx-primary-dark: #b45309;
+  --dx-on-primary: #1f2937;
+
+  --dx-secondary: #7c3aed;
+  --dx-on-secondary: #ffffff;
+
+  --dx-success: #4ade80;
+  --dx-danger: #ff3366;
+  --dx-info: #67e8f9;
+  --dx-star: #fbbf24;
+  --dx-star-off: rgba(226, 232, 240, 0.22);
+
+  --dx-shadow-near: 0 3px 0 rgba(0, 0, 0, 0.45);
+  --dx-shadow-far: 0 10px 24px rgba(2, 6, 23, 0.55);
+  --dx-shadow-lip: inset 0 -5px 0 rgba(0, 0, 0, 0.25);
+  --dx-shadow-pop: 0 0 0 4px rgba(251, 191, 36, 0.6);
+}
+
+/* ---------- 每款游戏的副色(统一语法下的「各自气质」) ---------- */
+[data-dx-game="prism"]  { --dx-secondary: #7c3aed; --dx-on-secondary: #ffffff; }
+[data-dx-game="vault"]  { --dx-secondary: #b45309; --dx-on-secondary: #fff7ed; }
+[data-dx-game="burger"] { --dx-secondary: #dc2626; --dx-on-secondary: #ffffff; }

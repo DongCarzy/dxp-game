@@ -1,0 +1,68 @@
+/* =====================================================================
+ * DXP 游戏盒 · 设计令牌(tokens.css)
+ * 语法:Claymorphism(厚描边 / 内外双阴影 / 大圆角 / 软按压),面向 6–10 岁儿童
+ * 规则:这里只放「值」,不放选择器样式;样式在 ui.css,主题覆盖在 themes.css
+ * 兼容:仅用 CSS 自定义属性 + CSS 变量 fallback,兼容旧版安卓 WebView
+ * ===================================================================== */
+:root {
+  /* ---------- 颜色:品牌暖奶油(默认) ---------- */
+  --dx-bg: #fff7ed;                    /* 页面底色 */
+  --dx-bg-2: #fde68a;                  /* 渐变第二色 */
+  --dx-surface: #ffffff;               /* 卡片 / 面板 */
+  --dx-surface-2: #fef3c7;             /* 次级面板、工具条 */
+  --dx-ink: #431407;                   /* 主文字 */
+  --dx-ink-soft: rgba(67, 20, 7, 0.66); /* 次级文字 */
+  --dx-ink-muted: rgba(67, 20, 7, 0.45);/* 弱提示文字 */
+  --dx-border: #b45309;                /* 描边色(深木色) */
+
+  /* 主色:奖励金 */
+  --dx-primary: #fbbf24;
+  --dx-primary-hi: #fcd34d;            /* 顶部高光 */
+  --dx-primary-dark: #d97706;         /* 底部阴影 / 描边 */
+  --dx-on-primary: #431407;           /* 金色上的文字(深色,保证 4.5:1) */
+
+  /* 副色:每款游戏在 themes.css 里覆盖 */
+  --dx-secondary: #b45309;
+  --dx-on-secondary: #fff7ed;
+
+  /* 语义色 */
+  --dx-success: #16a34a;
+  --dx-success-soft: #bbf7d0;
+  --dx-danger: #dc2626;
+  --dx-danger-soft: #fecaca;
+  --dx-info: #2563eb;
+  --dx-info-soft: #bfdbfe;
+  --dx-star: #f59e0b;
+  --dx-star-off: rgba(67, 20, 7, 0.18);
+
+  /* 阴影 */
+  --dx-shadow-near: 0 3px 0 rgba(67, 20, 7, 0.22);         /* 「厚度」短影 */
+  --dx-shadow-far: 0 10px 24px rgba(67, 20, 7, 0.14);      /* 卡片浮起 */
+  --dx-shadow-lip: inset 0 -5px 0 rgba(0, 0, 0, 0.10);     /* 黏土底边高光 */
+  --dx-shadow-pop: 0 0 0 4px rgba(251, 191, 36, 0.55);     /* 焦点环 */
+
+  /* ---------- 形状 ---------- */
+  --dx-r-sm: 12px;
+  --dx-r-md: 16px;
+  --dx-r-lg: 24px;
+  --dx-r-pill: 999px;
+  --dx-bw: 3px;                        /* 描边宽度 */
+
+  /* ---------- 间距(4 的倍数) ---------- */
+  --dx-s-1: 4px; --dx-s-2: 8px; --dx-s-3: 12px; --dx-s-4: 16px;
+  --dx-s-5: 24px; --dx-s-6: 32px; --dx-s-7: 48px;
+
+  /* ---------- 触控 ---------- */
+  --dx-tap-min: 48px;                  /* Android 最小触控目标 */
+  --dx-tap-gap: 8px;                   /* 相邻目标最小间距 */
+
+  /* ---------- 字体 ---------- */
+  --dx-font: ui-rounded, "Nunito", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --dx-fs-xs: 12px; --dx-fs-sm: 14px; --dx-fs-md: 16px; --dx-fs-lg: 20px; --dx-fs-xl: 26px; --dx-fs-2xl: 32px;
+  --dx-lh: 1.4;
+
+  /* ---------- 动效 ---------- */
+  --dx-ease: cubic-bezier(0.34, 1.56, 0.64, 1);  /* 软回弹 */
+  --dx-dur: 200ms;                               /* 按压 / 状态切换 */
+  --dx-dur-slow: 320ms;                          /* 弹层进出 */
+}

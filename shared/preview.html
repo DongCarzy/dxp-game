@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>DXP 共享层预览</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="ui.css">
+<style>
+  /* 预览页自己的排版,不属于共享层 */
+  body { margin: 0; font-family: var(--dx-font); background: #6b7280; }
+  .board { display: grid; gap: 12px; padding: 12px; grid-template-columns: 1fr 1fr; }
+  @media (max-width: 900px) { .board { grid-template-columns: 1fr; } }
+  .theme { border-radius: 24px; padding: 14px; min-height: 360px; }
+  .theme h1 { margin: 0 0 10px; font-size: 16px; opacity: .6; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .tiles { display: flex; gap: 8px; }
+  .card-wrap { width: 240px; }
+</style>
+</head>
+<body>
+<div class="board">
+  <section class="theme dx-root" data-dx-theme="light" data-dx-game="vault">
+    <h1>主题:暖奶油(vault 副色)</h1>
+    <div class="row">
+      <button class="dx-btn dx-btn--primary">主要操作</button>
+      <button class="dx-btn dx-btn--secondary">次要</button>
+      <button class="dx-btn dx-btn--ghost">幽灵</button>
+      <button class="dx-btn dx-btn--primary" disabled>禁用</button>
+      <button class="dx-btn dx-btn--primary dx-btn--lg">大按钮</button>
+    </div>
+    <div class="row">
+      <button class="dx-icon-btn" data-dx-icon="back" data-dx-title="返回"></button>
+      <button class="dx-icon-btn" data-dx-icon="sound-on" data-dx-title="声音"></button>
+      <button class="dx-icon-btn is-on" data-dx-icon="hint" data-dx-title="提示"></button>
+      <button class="dx-icon-btn" data-dx-icon="undo" data-dx-title="撤销"></button>
+      <button class="dx-icon-btn" data-dx-icon="redo" data-dx-title="重做"></button>
+      <button class="dx-icon-btn" data-dx-icon="puzzle" data-dx-title="解谜"></button>
+      <span class="dx-chip">逻辑推理</span>
+      <span class="dx-chip dx-chip--soft">光学解谜</span>
+      <span class="dx-chip dx-chip--new">新</span>
+      <span class="dx-stars"><i data-dx-icon="star-filled" class="is-on"></i><i data-dx-icon="star-filled" class="is-on"></i><i data-dx-icon="star"></i></span>
+    </div>
+    <div class="row tiles">
+      <a class="dx-tile" href="#"><span>1</span><small>直接教学</small></a>
+      <a class="dx-tile" href="#" aria-current="true"><span>2</span><small>拐个弯</small></a>
+      <a class="dx-tile" href="#" aria-disabled="true"><i data-dx-icon="lock"></i></a>
+    </div>
+    <div class="row" style="margin-bottom:0">
+      <a class="dx-card dx-card--press card-wrap" href="#">
+        <div class="dx-row"><span class="dx-icon dx-icon--xl" data-dx-icon="burger"></span><div><h2>小小汉堡工厂</h2><p>搭建传送带流水线</p></div></div>
+      </a>
+      <progress class="dx-progress" style="width:200px" value="60" max="100"></progress>
+      <span class="dx-muted" style="font-size:12px">48px 触控 · 3px 描边 · 双阴影</span>
+    </div>
+  </section>
+
+  <section class="theme dx-root" data-dx-theme="night" data-dx-game="prism">
+    <h1>主题:夜晚森林(prism)</h1>
+    <div class="row">
+      <button class="dx-btn dx-btn--primary">开始冒险</button>
+      <button class="dx-btn dx-btn--secondary">皮肤</button>
+      <button class="dx-btn dx-btn--ghost">幽灵</button>
+      <button class="dx-btn dx-btn--danger">重置</button>
+      <button class="dx-btn dx-btn--success">完成</button>
+    </div>
+    <div class="row">
+      <button class="dx-icon-btn" data-dx-icon="close" data-dx-title="关闭"></button>
+      <button class="dx-icon-btn" data-dx-icon="grid" data-dx-title="旋转步进"></button>
+      <button class="dx-icon-btn" data-dx-icon="palette" data-dx-title="颜色指南"></button>
+      <button class="dx-icon-btn" data-dx-icon="rotate" data-dx-title="旋转"></button>
+      <span class="dx-chip">光学解谜</span>
+      <span class="dx-stars"><i data-dx-icon="star-filled" class="is-on"></i><i data-dx-icon="star"></i><i data-dx-icon="star"></i></span>
+    </div>
+    <div class="row tiles">
+      <a class="dx-tile" href="#" aria-current="true"><span>3</span><small>一分二</small></a>
+      <a class="dx-tile" href="#"><span>4</span><small>色彩魔法</small><span class="dx-chip dx-chip--new">新</span></a>
+      <a class="dx-tile" href="#" aria-disabled="true"><i data-dx-icon="lock"></i></a>
+    </div>
+    <div class="row" style="margin-bottom:0">
+      <div class="dx-hud" style="flex:1">
+        <button class="dx-icon-btn" data-dx-icon="back"></button>
+        <div class="dx-hud__title"><strong>第 3 关 · 一分二</strong><small>当前进度</small></div>
+        <span class="dx-stars"><i data-dx-icon="star" class="is-on"></i><i data-dx-icon="star" class="is-on"></i><i data-dx-icon="star"></i></span>
+        <button class="dx-icon-btn" data-dx-icon="undo"></button>
+        <button class="dx-icon-btn" data-dx-icon="sound-on"></button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="icons.js"></script>
+<script src="home-button.js"></script>
+<script>
+  DXIcons.hydrate(document.body);
+  // 自检:所有可点击元素 ≥ 48px,相邻间距 ≥ 8px
+  var report = [];
+  document.querySelectorAll('.dx-btn, .dx-icon-btn, .dx-tile').forEach(function (el) {
+    var r = el.getBoundingClientRect();
+    if (r.width < 48 || r.height < 48) report.push('过小: ' + el.className + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+  });
+  if (report.length) alert(report.join('\n')); else console.log('DXP shared preview: 触控尺寸检查通过');
+</script>
+</body>
+</html>

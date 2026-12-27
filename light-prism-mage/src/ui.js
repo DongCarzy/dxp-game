@@ -254,9 +254,8 @@ export function drawTopBar(ctx, ui, app, session) {
 
   ui.button(ctx, app, { id: 'back', x: 16, y: 12, w: 48, h: 40, icon: ICONS.back, kind: 'ghost', onClick: () => app.gotoMenu() });
   if (session.sandbox) {
-    text(ctx, '自由创造', 80, 32, 22, PAL.text, 'left', 800);
-    ui.button(ctx, app, { id: 'share', x: 300, y: 10, w: 120, h: 44, label: '分享', kind: 'wood', small: true, onClick: () => app.openShare() });
-    ui.button(ctx, app, { id: 'clearSandbox', x: 430, y: 10, w: 120, h: 44, label: '清空', kind: 'ghost', small: true, onClick: () => app.clearSandbox() });
+    text(ctx, '自由创造 · 任意摆放元件,随意试验', 80, 32, 20, PAL.text, 'left', 800);
+    ui.button(ctx, app, { id: 'clearSandbox', x: 520, y: 10, w: 120, h: 44, label: '清空', kind: 'ghost', small: true, onClick: () => app.clearSandbox() });
   } else {
     text(ctx, `第 ${session.level.levelId} 关`, 80, 20, 18, PAL.textDim, 'left', 700);
     text(ctx, session.level.title, 80, 44, 22, PAL.text, 'left', 800);
@@ -544,7 +543,7 @@ export function drawMenu(ctx, ui, app) {
     ctx.lineWidth = 2;
     ctx.stroke();
     ui.buttons.push({ id: 'sandbox', hx: x, hy: y, hw: w, hh: 40, disabled: !unlocked, onClick: () => app.startSandbox() });
-    text(ctx, unlocked ? '✨ 自由创造:任意摆放元件,生成分享码' : '🔒 自由创造:通关第 4 关后解锁', 640, y + 20, 15, unlocked ? '#1f2937' : '#cbd5e1', 'center', 700);
+    text(ctx, unlocked ? '✨ 自由创造:任意摆放元件,随意试验' : '🔒 自由创造:通关第 4 关后解锁', 640, y + 20, 15, unlocked ? '#1f2937' : '#cbd5e1', 'center', 700);
   }
 
   // ===== 装饰皮肤(星星解锁):左右两组 =====
@@ -576,7 +575,6 @@ export function drawMenu(ctx, ui, app) {
   // ===== 工具行:混色图鉴 / 导入分享码 / 旋转步进 =====
   const tools = [
     { id: 'menuPalette', w: 150, label: '🎨 混色图鉴', kind: 'wood', onClick: () => app.toggleColorGuide() },
-    { id: 'menuImport', w: 124, label: '导入分享码', kind: 'wood', onClick: () => app.importCode() },
     { id: 'menuStep', w: 112, label: `旋转 ${app.settings.step}°`, kind: 'wood', onClick: () => app.toggleStep() },
   ];
   const tGap = 14;
@@ -590,49 +588,6 @@ export function drawMenu(ctx, ui, app) {
   // ===== 玩法提示 =====
   text(ctx, '拖动元件到格子 · 点一下元件出现旋转圆环 · 光照到花朵连续亮 1 秒就会开放', 640, 600, 15, PAL.textDim, 'center', 600);
   text(ctx, 'R 旋转 · Delete 收回 · Ctrl+Z 撤销 · 触屏可直接点元件旋转', 640, 628, 13, 'rgba(226,232,240,0.45)', 'center', 600);
-}
-
-// ---------- 分享面板 ----------
-export function drawSharePanel(ctx, ui, app) {
-  ctx.fillStyle = 'rgba(2,6,23,0.6)';
-  ctx.fillRect(0, 0, 1280, 720);
-  const pw = 600;
-  const ph = 360;
-  const px = 640 - pw / 2;
-  const py = 360 - ph / 2;
-  ctx.fillStyle = '#0f172a';
-  rr(ctx, px, py, pw, ph, 22);
-  ctx.fill();
-  ctx.strokeStyle = PAL.accent;
-  ctx.lineWidth = 3;
-  ctx.stroke();
-  text(ctx, '分享你的关卡', 640, py + 40, 26, PAL.text, 'center', 800);
-  ui.button(ctx, app, { id: 'closeShare', x: px + pw - 56, y: py + 12, w: 44, h: 44, icon: ICONS.close, kind: 'ghost', onClick: () => app.closeShare() });
-  const code = app.shareCode();
-  // 分享码文本框(自动换行)
-  ctx.fillStyle = 'rgba(255,255,255,0.06)';
-  rr(ctx, px + 30, py + 74, pw - 60, 110, 12);
-  ctx.fill();
-  ctx.font = '14px ui-monospace, Menlo, monospace';
-  ctx.fillStyle = PAL.text;
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'top';
-  let line = '';
-  let ly = py + 86;
-  for (const ch of code) {
-    if (ctx.measureText(line + ch).width > pw - 90) {
-      ctx.fillText(line, px + 42, ly);
-      ly += 20;
-      line = '';
-    }
-    line += ch;
-  }
-  ctx.fillText(line, px + 42, ly);
-  text(ctx, `共 ${app.session.scene.parts.length} 个元件 · 把分享码或链接发给朋友就能打开`, 640, py + 206, 15, PAL.textDim, 'center', 600);
-  ui.button(ctx, app, { id: 'copyCode', x: px + 40, y: py + 240, w: 160, h: 48, label: '复制分享码', kind: 'wood', small: true, onClick: () => app.copyText(code, '分享码已复制') });
-  ui.button(ctx, app, { id: 'copyLink', x: px + 220, y: py + 240, w: 160, h: 48, label: '复制链接', kind: 'wood', small: true, onClick: () => app.copyLink() });
-  ui.button(ctx, app, { id: 'pasteImport', x: px + 400, y: py + 240, w: 160, h: 48, label: '粘贴导入', kind: 'primary', small: true, onClick: () => app.importCode() });
-  text(ctx, '导入会替换当前的摆放', 640, py + 320, 13, 'rgba(226,232,240,0.45)', 'center', 600);
 }
 
 // ---------- 结算 ----------

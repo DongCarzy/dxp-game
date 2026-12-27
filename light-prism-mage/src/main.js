@@ -3,10 +3,9 @@ import { W, H, drawBackground, drawGrid, drawVignette, setTheme } from './render
 import { drawBeams } from './render/beams.js';
 import { drawEmitter, drawTarget, drawMirror, drawSplitter, drawFilter, drawWall, drawPartIcon, setLanternSkin } from './render/sprites.js';
 import { PAL, font } from './render/palette.js';
-import { UI, drawTopBar, drawInventory, drawRing, drawMenu, drawComplete, drawColorGuide, drawHintPanel, drawSharePanel, drawToast, rr, text } from './ui.js';
+import { UI, drawTopBar, drawInventory, drawRing, drawMenu, drawComplete, drawColorGuide, drawHintPanel, drawToast, rr, text } from './ui.js';
 import { PlaySession } from './play.js';
 import { makeSandboxLevel } from './levels/sandbox.js';
-import { encodeLevel, decodeLevel, extractCode } from './share.js';
 import { AudioManager } from './audio.js';
 import { LEVELS, CHAPTER_IDS, chapterOf } from './levels/index.js';
 import { loadSettings, saveSettings, loadProfile, saveProfile, loadLevelStats } from './storage.js';
@@ -29,7 +28,6 @@ class App {
     this.menuChapter = chapterOf(next || this.levels[this.levels.length - 1]);
     this.screen = 'menu';
     this.session = null;
-    this.shareOpen = false;
     this.pointer = { x: W / 2, y: H / 2 };
     this.pointerDown = false;
     this.colorGuideOpen = false;
@@ -67,7 +65,6 @@ class App {
     this.screen = 'play';
     this.colorGuideOpen = false;
     this.hintPanelOpen = false;
-    this.shareOpen = false;
   }
   // ---------- 装饰皮肤 ----------
   applySkin() {
@@ -86,16 +83,12 @@ class App {
   sandboxUnlocked() {
     return !!(this.levelStats[4] && this.levelStats[4].completed);
   }
-  startSandbox(code = null) {
+  startSandbox() {
     this.audio.unlock();
     this.audio.click();
     const level = makeSandboxLevel();
     this.session = new PlaySession(level, this);
     let snap = null;
-    if (code) {
-      const d = decodeLevel(code);
-      if (d) snap = d.parts;
-    }
     if (!snap) {
       try {
         snap = JSON.parse(localStorage.getItem('lpm.sandbox') || 'null');
@@ -107,7 +100,6 @@ class App {
     this.screen = 'play';
     this.colorGuideOpen = false;
     this.hintPanelOpen = false;
-    this.shareOpen = false;
   }
   scene() {
     return this.session.scene;
@@ -119,66 +111,6 @@ class App {
       /* ignore */
     }
   }
-  shareCode() {
-    return encodeLevel(this.scene().snapshot(), this.scene().cols, this.scene().rows);
-  }
-  shareLink() {
-    return `${location.origin}${location.pathname}#s=${this.shareCode()}`;
-  }
-  openShare() {
-    this.shareOpen = true;
-    this.audio.click();
-  }
-  closeShare() {
-    this.shareOpen = false;
-  }
-  async copyText(text, msg) {
-    this.audio.click();
-    try {
-      await navigator.clipboard.writeText(text);
-      this.showToast(msg);
-    } catch {
-      window.prompt('复制下面的内容:', text); // 非安全上下文回退
-    }
-  }
-  copyLink() {
-    this.copyText(this.shareLink(), '链接已复制');
-  }
-  async importCode() {
-    this.audio.unlock();
-    let text = '';
-    try {
-      text = await navigator.clipboard.readText();
-    } catch {
-      text = '';
-    }
-    let code = extractCode(text);
-    if (!code) code = extractCode(window.prompt('粘贴朋友发给你的分享码或链接:', '') || '');
-    if (!code) {
-      this.showToast('没有找到分享码');
-      return;
-    }
-    const d = decodeLevel(code);
-    if (!d) {
-      this.showToast('分享码看不懂,检查一下');
-      return;
-    }
-    if (!this.session || !this.session.sandbox) this.startSandbox();
-    this.scene().restore(d.parts);
-    this.onSandboxChange();
-    this.session.selected = null;
-    this.shareOpen = false;
-    this.showToast(`已导入 ${d.parts.length} 个元件`);
-  }
-  clearSandbox() {
-    const prev = this.scene().snapshot();
-    this.scene().restore([]);
-    this.session.commit(prev);
-    this.session.selected = null;
-    this.audio.click();
-    this.showToast('已清空,撤销按钮可以恢复');
-  }
-
   gotoMenu() {
     this.audio.setHum(0, 0);
     this.audio.click();
@@ -281,10 +213,6 @@ class App {
     if (!s) return;
     if (s.complete) {
       ui.hitTest(x, y, this);
-      return;
-    }
-    if (this.shareOpen) {
-      if (!ui.hitTest(x, y, this)) this.closeShare();
       return;
     }
     if (this.colorGuideOpen) {
@@ -469,7 +397,6 @@ class App {
     drawTopBar(ctx, this.ui, this, s);
     drawInventory(ctx, this.ui, this, s);
     if (s.selected && !s.complete && !s.drag?.moved) drawRing(ctx, this.ui, this, s);
-    if (this.shareOpen && s.sandbox) drawSharePanel(ctx, this.ui, this);
     if (this.hintPanelOpen && !s.sandbox) drawHintPanel(ctx, this.ui, this, s);
     if (this.colorGuideOpen) drawColorGuide(ctx, this.ui, this);
     if (s.complete) drawComplete(ctx, this.ui, this, s);
@@ -505,11 +432,6 @@ try {
   window.__lpm = app; // 便于调试
   // 调试:直接打开某关,如 index.html?level=3
   // 分享链接:#s=LPM1.xxx 直接打开沙盒
-  const shared = extractCode(decodeURIComponent(location.hash || ''));
-  if (shared) {
-    app.startSandbox(shared);
-    if (new URLSearchParams(location.search).get('ui') === 'share') app.shareOpen = true; // 调试
-  }
   const lvl = parseInt(new URLSearchParams(location.search).get('level'), 10);
   if (lvl) {
     app.startLevel(lvl);
@@ -525,7 +447,6 @@ try {
     const uiParam = new URLSearchParams(location.search).get('ui'); // 调试:guide|hints
     if (uiParam === 'guide') app.colorGuideOpen = true;
     if (uiParam === 'hints') app.hintPanelOpen = true;
-    if (uiParam === 'share' && app.session?.sandbox) app.shareOpen = true;
   }
   app.update(0);
   app.draw(); // 加载时同步绘制首帧

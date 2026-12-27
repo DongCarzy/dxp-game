@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>dev preview</title>
+  <link rel="stylesheet" href="../src/style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <button class="icon-btn" id="btn-back" title="返回选关">←</button>
+      <div class="title"><h1 id="level-title">小小汉堡工厂</h1><small id="level-hint"></small></div>
+      <div class="orders" id="orders"></div>
+    </header>
+    <main class="stage" id="stage">
+      <canvas id="board"></canvas>
+      <div class="hud" id="hud"></div>
+    </main>
+    <footer class="toolbar">
+      <div class="tools" id="tools"></div>
+      <div class="controls">
+        <button class="ctrl" id="btn-undo" title="撤销 (Ctrl+Z)">↶</button>
+        <button class="ctrl" id="btn-redo" title="重做 (Ctrl+Y)">↷</button>
+        <button class="ctrl" id="btn-rotate" title="旋转预览 (R)">⟳</button>
+        <div class="speed" id="speed">
+          <button data-speed="1" class="on">1×</button><button data-speed="2">2×</button><button data-speed="3">3×</button>
+        </div>
+        <button class="ctrl primary" id="btn-start" title="启动 (Space)">▶</button>
+        <button class="ctrl stop" id="btn-stop" title="停止 / 返回修改 (Space)">■</button>
+      </div>
+    </footer>
+  </div>
+  <div id="toast"></div>
+
+  <div class="modal-back" id="modal">
+    <div class="modal" id="modal-body"></div>
+  </div>
+
+  <div id="level-select">
+    <div class="total" id="total-stars">★ 0</div>
+    <div class="inner">
+      <h1>小小汉堡工厂</h1>
+      <p class="sub">选一关开始做汉堡吧！</p>
+      <div class="level-grid" id="level-grid"></div>
+    </div>
+  </div>
+
+  <script>window.addEventListener('error', (e) => { const d = document.createElement('pre'); d.style.cssText='position:fixed;left:0;top:0;z-index:99;background:#000;color:#f88;font-size:14px;padding:4px'; d.textContent = 'ERR: ' + e.message + ' @ ' + (e.filename||'') + ':' + e.lineno; document.body.appendChild(d); });</script>
+  <script type="module">
+    import { App } from '../src/ui/app.js';
+    import { placePart, startRun, step, serializeLayout } from '../src/core/engine.js';
+    import { layoutOf } from '../tests/solutions.js';
+    const q = new URLSearchParams(location.search);
+    window.lbf = new App();
+    const app = window.lbf;
+    const id = Number(q.get('level') || 1);
+    app.loadLevel(id);
+    const b64 = q.get('layout');
+    let layout = b64 ? JSON.parse(atob(b64)) : null;
+    if (!layout && q.get('solve')) layout = layoutOf(id);
+    if (layout) for (const l of layout) placePart(app.state, l.x, l.y, l.type, l.dir);
+    app.renderTools(); app.updateHud();
+    if (q.get('ticks')) {
+      startRun(app.state);
+      app.tickMs = 500; app.nextTickAt = Infinity;
+      const n = Number(q.get('ticks'));
+      for (let i = 0; i < n; i++) { const ev = step(app.state); app.renderer.onTick(app.state, ev, 500); app.handleEvents(ev); }
+      app.renderer.tickStart = performance.now() - 500; // 停在插值终点
+      app.updateControls();
+      if (q.get('modal') === '0') app.hideModal();
+      window.__done = true;
+      document.title = 'phase=' + app.state.phase + ' layout=' + btoa(JSON.stringify(serializeLayout(app.state)));
+    }
+  </script>
+</body>
+</html>
+</body>
+</html>

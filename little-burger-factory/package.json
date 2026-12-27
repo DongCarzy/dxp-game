@@ -1,0 +1,12 @@
+{
+  "name": "little-burger-factory",
+  "version": "0.1.0",
+  "description": "小小汉堡工厂 — 6-10 岁儿童的 2D 网格自动化流水线解谜游戏",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "dev": "node scripts/serve.js",
+    "start": "node scripts/serve.js"
+  }
+}

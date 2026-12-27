@@ -1,0 +1,14 @@
+{
+  "name": "monster-cipher-vault",
+  "version": "0.1.0",
+  "private": true,
+  "description": "怪兽密码箱 —— 6-10 岁儿童的回合制演绎推理游戏（童趣版 Mastermind）",
+  "scripts": {
+    "test": "node tests/run.js",
+    "test:e2e": "node tests/e2e.js",
+    "test:all": "npm test && npm run test:e2e"
+  },
+  "devDependencies": {
+    "jsdom": "^24.0.0"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "levelId": 3,
+  "title": "一分二",
+  "chapter": 1,
+  "gridSize": { "cols": 10, "rows": 7 },
+  "emitters": [{ "x": 1, "y": 3, "angle": 0, "color": 4 }],
+  "targets": [
+    { "x": 8, "y": 3, "requiredColor": 4 },
+    { "x": 5, "y": 6, "requiredColor": 4 }
+  ],
+  "walls": [{ "x": 6, "y": 5 }, { "x": 6, "y": 6 }],
+  "inventory": [{ "type": "splitter", "count": 1 }],
+  "starParts": 1,
+  "newColorMoment": [],
+  "hints": [{ "type": "highlightInventory", "item": "splitter" }],
+  "solution": [{ "type": "splitter", "x": 5, "y": 3, "angle": 0 }]
+}

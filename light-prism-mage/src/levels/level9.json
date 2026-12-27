@@ -1,0 +1,80 @@
+{
+  "levelId": 9,
+  "title": "长途跋涉",
+  "chapter": 3,
+  "gridSize": {
+    "cols": 10,
+    "rows": 7
+  },
+  "emitters": [
+    {
+      "x": 0,
+      "y": 6,
+      "angle": 0,
+      "color": 4
+    }
+  ],
+  "targets": [
+    {
+      "x": 5,
+      "y": 6,
+      "requiredColor": 4
+    }
+  ],
+  "walls": [
+    {
+      "x": 3,
+      "y": 6
+    },
+    {
+      "x": 2,
+      "y": 1
+    },
+    {
+      "x": 6,
+      "y": 3
+    },
+    {
+      "x": 7,
+      "y": 6
+    },
+    {
+      "x": 1,
+      "y": 4
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 3
+    }
+  ],
+  "starParts": 3,
+  "newColorMoment": [],
+  "hints": [
+    {
+      "type": "highlightInventory",
+      "item": "mirror"
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 2,
+      "y": 6,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 2,
+      "y": 3,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 5,
+      "y": 3,
+      "angle": 45
+    }
+  ]
+}

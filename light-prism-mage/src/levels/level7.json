@@ -1,0 +1,85 @@
+{
+  "levelId": 7,
+  "title": "白光滤色",
+  "chapter": 2,
+  "gridSize": {
+    "cols": 10,
+    "rows": 7
+  },
+  "emitters": [
+    {
+      "x": 1,
+      "y": 3,
+      "angle": 0,
+      "color": 7
+    }
+  ],
+  "targets": [
+    {
+      "x": 8,
+      "y": 3,
+      "requiredColor": 1
+    },
+    {
+      "x": 5,
+      "y": 6,
+      "requiredColor": 2
+    }
+  ],
+  "walls": [
+    {
+      "x": 6,
+      "y": 5
+    },
+    {
+      "x": 6,
+      "y": 6
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "color": 1
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "color": 2
+    }
+  ],
+  "starParts": 3,
+  "newColorMoment": [],
+  "hints": [
+    {
+      "type": "highlightInventory",
+      "item": "filter"
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 5,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "filter",
+      "x": 6,
+      "y": 3,
+      "angle": 0,
+      "color": 1
+    },
+    {
+      "type": "filter",
+      "x": 5,
+      "y": 5,
+      "angle": 90,
+      "color": 2
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "levelId": 8,
+  "title": "逆向推理",
+  "chapter": 2,
+  "gridSize": {
+    "cols": 10,
+    "rows": 7
+  },
+  "emitters": [
+    {
+      "x": 1,
+      "y": 3,
+      "angle": 0,
+      "color": 7
+    }
+  ],
+  "targets": [
+    {
+      "x": 8,
+      "y": 3,
+      "requiredColor": 3
+    },
+    {
+      "x": 6,
+      "y": 6,
+      "requiredColor": 5
+    },
+    {
+      "x": 4,
+      "y": 6,
+      "requiredColor": 6
+    }
+  ],
+  "walls": [
+    {
+      "x": 3,
+      "y": 1
+    },
+    {
+      "x": 3,
+      "y": 5
+    },
+    {
+      "x": 5,
+      "y": 1
+    },
+    {
+      "x": 5,
+      "y": 5
+    },
+    {
+      "x": 7,
+      "y": 1
+    },
+    {
+      "x": 7,
+      "y": 5
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 2
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "color": 3
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "color": 5
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "color": 6
+    }
+  ],
+  "starParts": 5,
+  "newColorMoment": [
+    3,
+    5,
+    6
+  ],
+  "hints": [
+    {
+      "type": "highlightInventory",
+      "item": "splitter"
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 4,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "splitter",
+      "x": 6,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "filter",
+      "x": 7,
+      "y": 3,
+      "angle": 0,
+      "color": 3
+    },
+    {
+      "type": "filter",
+      "x": 6,
+      "y": 4,
+      "angle": 90,
+      "color": 5
+    },
+    {
+      "type": "filter",
+      "x": 4,
+      "y": 4,
+      "angle": 90,
+      "color": 6
+    }
+  ]
+}

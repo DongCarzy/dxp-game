@@ -1,0 +1,27 @@
+{
+  "levelId": 5,
+  "title": "黄与青",
+  "chapter": 2,
+  "gridSize": { "cols": 10, "rows": 7 },
+  "emitters": [
+    { "x": 1, "y": 1, "angle": 0, "color": 1 },
+    { "x": 1, "y": 3, "angle": 0, "color": 2 },
+    { "x": 1, "y": 4, "angle": 0, "color": 2 },
+    { "x": 1, "y": 6, "angle": 0, "color": 4 }
+  ],
+  "targets": [
+    { "x": 8, "y": 2, "requiredColor": 3 },
+    { "x": 8, "y": 5, "requiredColor": 6 }
+  ],
+  "walls": [{ "x": 6, "y": 2 }, { "x": 6, "y": 5 }],
+  "inventory": [{ "type": "mirror", "count": 4 }],
+  "starParts": 4,
+  "newColorMoment": [3, 6],
+  "hints": [{ "type": "highlightInventory", "item": "mirror" }],
+  "solution": [
+    { "type": "mirror", "x": 8, "y": 1, "angle": 45 },
+    { "type": "mirror", "x": 8, "y": 3, "angle": 135 },
+    { "type": "mirror", "x": 8, "y": 4, "angle": 45 },
+    { "type": "mirror", "x": 8, "y": 6, "angle": 135 }
+  ]
+}

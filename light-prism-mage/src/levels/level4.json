@@ -1,0 +1,20 @@
+{
+  "levelId": 4,
+  "title": "色彩魔法",
+  "chapter": 1,
+  "gridSize": { "cols": 10, "rows": 7 },
+  "emitters": [
+    { "x": 1, "y": 1, "angle": 0, "color": 1 },
+    { "x": 1, "y": 5, "angle": 0, "color": 4 }
+  ],
+  "targets": [{ "x": 6, "y": 3, "requiredColor": 5 }],
+  "walls": [{ "x": 7, "y": 1 }, { "x": 7, "y": 5 }],
+  "inventory": [{ "type": "mirror", "count": 2 }],
+  "starParts": 2,
+  "newColorMoment": [5],
+  "hints": [{ "type": "highlightInventory", "item": "mirror" }],
+  "solution": [
+    { "type": "mirror", "x": 6, "y": 1, "angle": 45 },
+    { "type": "mirror", "x": 6, "y": 5, "angle": 135 }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "levelId": 10,
+  "title": "三色归一",
+  "chapter": 3,
+  "gridSize": {
+    "cols": 10,
+    "rows": 7
+  },
+  "emitters": [
+    {
+      "x": 1,
+      "y": 1,
+      "angle": 0,
+      "color": 1
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "angle": 0,
+      "color": 2
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "angle": 0,
+      "color": 4
+    }
+  ],
+  "targets": [
+    {
+      "x": 6,
+      "y": 3,
+      "requiredColor": 7
+    }
+  ],
+  "walls": [
+    {
+      "x": 7,
+      "y": 1
+    },
+    {
+      "x": 7,
+      "y": 5
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 2
+    }
+  ],
+  "starParts": 2,
+  "newColorMoment": [
+    7
+  ],
+  "hints": [
+    {
+      "type": "highlightInventory",
+      "item": "mirror"
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 6,
+      "y": 1,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 6,
+      "y": 5,
+      "angle": 135
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "levelId": 1,
+  "title": "反射初体验",
+  "chapter": 1,
+  "gridSize": {
+    "cols": 10,
+    "rows": 7
+  },
+  "emitters": [
+    {
+      "x": 1,
+      "y": 3,
+      "angle": 0,
+      "color": 1
+    }
+  ],
+  "targets": [
+    {
+      "x": 8,
+      "y": 5,
+      "requiredColor": 1
+    }
+  ],
+  "walls": [
+    {
+      "x": 5,
+      "y": 3
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 2
+    }
+  ],
+  "starParts": 2,
+  "newColorMoment": [],
+  "hints": [
+    {
+      "type": "highlightInventory",
+      "item": "mirror"
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 3,
+      "y": 3,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 3,
+      "y": 5,
+      "angle": 45
+    }
+  ]
+}

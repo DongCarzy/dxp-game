@@ -1,0 +1,135 @@
+{
+  "levelId": 11,
+  "title": "元件限额",
+  "chapter": 3,
+  "gridSize": {
+    "cols": 10,
+    "rows": 7
+  },
+  "emitters": [
+    {
+      "x": 1,
+      "y": 0,
+      "angle": 0,
+      "color": 1
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "angle": 0,
+      "color": 4
+    }
+  ],
+  "targets": [
+    {
+      "x": 6,
+      "y": 3,
+      "requiredColor": 5
+    },
+    {
+      "x": 7,
+      "y": 5,
+      "requiredColor": 5
+    },
+    {
+      "x": 5,
+      "y": 6,
+      "requiredColor": 1
+    },
+    {
+      "x": 9,
+      "y": 0,
+      "requiredColor": 1
+    },
+    {
+      "x": 2,
+      "y": 6,
+      "requiredColor": 4
+    },
+    {
+      "x": 9,
+      "y": 4,
+      "requiredColor": 4
+    }
+  ],
+  "walls": [
+    {
+      "x": 3,
+      "y": 1
+    },
+    {
+      "x": 3,
+      "y": 2
+    },
+    {
+      "x": 8,
+      "y": 2
+    },
+    {
+      "x": 9,
+      "y": 1
+    },
+    {
+      "x": 1,
+      "y": 5
+    },
+    {
+      "x": 1,
+      "y": 6
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 6
+    }
+  ],
+  "starParts": 6,
+  "newColorMoment": [
+    5
+  ],
+  "hints": [
+    {
+      "type": "highlightInventory",
+      "item": "splitter"
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 5,
+      "y": 0,
+      "angle": 0
+    },
+    {
+      "type": "splitter",
+      "x": 6,
+      "y": 0,
+      "angle": 0
+    },
+    {
+      "type": "splitter",
+      "x": 7,
+      "y": 0,
+      "angle": 0
+    },
+    {
+      "type": "splitter",
+      "x": 2,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "splitter",
+      "x": 2,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "type": "splitter",
+      "x": 2,
+      "y": 5,
+      "angle": 0
+    }
+  ]
+}

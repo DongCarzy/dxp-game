@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>小小汉堡工厂</title>
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <button class="icon-btn" id="btn-back" title="返回选关">←</button>
+      <div class="title"><h1 id="level-title">小小汉堡工厂</h1><small id="level-hint"></small></div>
+      <div class="orders" id="orders"></div>
+    </header>
+    <main class="stage" id="stage">
+      <canvas id="board"></canvas>
+      <div class="hud" id="hud"></div>
+    </main>
+    <footer class="toolbar">
+      <div class="tools" id="tools"></div>
+      <div class="controls">
+        <button class="ctrl" id="btn-undo" title="撤销 (Ctrl+Z)">↶</button>
+        <button class="ctrl" id="btn-redo" title="重做 (Ctrl+Y)">↷</button>
+        <button class="ctrl" id="btn-rotate" title="旋转预览 (R)">⟳</button>
+        <div class="speed" id="speed">
+          <button data-speed="1" class="on">1×</button><button data-speed="2">2×</button><button data-speed="3">3×</button>
+        </div>
+        <button class="ctrl primary" id="btn-start" title="启动 (Space)">▶</button>
+        <button class="ctrl stop" id="btn-stop" title="停止 / 返回修改 (Space)">■</button>
+      </div>
+    </footer>
+  </div>
+  <div id="toast"></div>
+
+  <div class="modal-back" id="modal">
+    <div class="modal" id="modal-body"></div>
+  </div>
+
+  <div id="level-select">
+    <div class="total" id="total-stars">★ 0</div>
+    <div class="inner">
+      <h1>小小汉堡工厂</h1>
+      <p class="sub">选一关开始做汉堡吧！</p>
+      <div class="level-grid" id="level-grid"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

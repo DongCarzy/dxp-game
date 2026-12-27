@@ -1,0 +1,162 @@
+{
+  "levelId": 12,
+  "title": "星空高塔",
+  "chapter": 3,
+  "gridSize": {
+    "cols": 10,
+    "rows": 7
+  },
+  "emitters": [
+    {
+      "x": 1,
+      "y": 0,
+      "angle": 0,
+      "color": 1
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "angle": 0,
+      "color": 7
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "angle": 0,
+      "color": 4
+    }
+  ],
+  "targets": [
+    {
+      "x": 8,
+      "y": 3,
+      "requiredColor": 1
+    },
+    {
+      "x": 5,
+      "y": 6,
+      "requiredColor": 3
+    },
+    {
+      "x": 6,
+      "y": 6,
+      "requiredColor": 6
+    },
+    {
+      "x": 9,
+      "y": 0,
+      "requiredColor": 5
+    },
+    {
+      "x": 3,
+      "y": 6,
+      "requiredColor": 1
+    }
+  ],
+  "walls": [
+    {
+      "x": 2,
+      "y": 1
+    },
+    {
+      "x": 2,
+      "y": 4
+    },
+    {
+      "x": 7,
+      "y": 1
+    },
+    {
+      "x": 7,
+      "y": 4
+    },
+    {
+      "x": 1,
+      "y": 4
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 3
+    },
+    {
+      "type": "mirror",
+      "count": 1
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "color": 1
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "color": 3
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "color": 6
+    }
+  ],
+  "starParts": 7,
+  "newColorMoment": [
+    3,
+    5,
+    6
+  ],
+  "hints": [
+    {
+      "type": "highlightInventory",
+      "item": "splitter"
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 3,
+      "y": 0,
+      "angle": 0
+    },
+    {
+      "type": "splitter",
+      "x": 5,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "splitter",
+      "x": 6,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "filter",
+      "x": 7,
+      "y": 3,
+      "angle": 0,
+      "color": 1
+    },
+    {
+      "type": "filter",
+      "x": 5,
+      "y": 4,
+      "angle": 90,
+      "color": 3
+    },
+    {
+      "type": "filter",
+      "x": 6,
+      "y": 4,
+      "angle": 90,
+      "color": 6
+    },
+    {
+      "type": "mirror",
+      "x": 9,
+      "y": 5,
+      "angle": 135
+    }
+  ]
+}

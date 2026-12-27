@@ -49,6 +49,12 @@ export class PlaySession {
     this.trail = []; // 光束颜色历史(用于新颜色判定)
     this.sandbox = this.scene.sandbox;
     this.celebrated = false;
+    this.touch = false; // 触屏:拖拽时元件抬高到手指上方
+  }
+
+  /** 触屏下元件实际显示位置(手指上方 70px),鼠标下与指针重合 */
+  partPos(x, y) {
+    return this.touch ? { x, y: y - 70 } : { x, y };
   }
 
   // ---------- 撤销/重做 ----------
@@ -112,8 +118,9 @@ export class PlaySession {
   }
 
   // ---------- 指针交互 ----------
-  pointerDown(x, y) {
+  pointerDown(x, y, opts = {}) {
     if (this.complete || this.demo) return false;
+    this.touch = opts.touch === true;
     const scene = this.scene;
     if (this.selected) {
       const p = this.selected;
@@ -134,10 +141,11 @@ export class PlaySession {
     // 背包
     const inv = this.inventoryRects.find((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
     if (inv && inv.left > 0) {
-      const g = scene.worldToGrid(x, y);
+      const pp = this.partPos(x, y);
+      const g = scene.worldToGrid(pp.x, pp.y);
       const part = scene.addPart(inv.type, g.x, g.y, 0, inv.color || 0);
       part.floating = true;
-      this.drag = { part, from: 'inventory', prev: scene.snapshot(), startX: x, startY: y, moved: true };
+      this.drag = { part, from: 'inventory', prev: scene.snapshot(), startX: x, startY: y, moved: true }; // 触屏:元件已在手指上方
       this.app.audio.pick();
       return true;
     }
@@ -179,7 +187,8 @@ export class PlaySession {
       this.selected = null;
       this.app.audio.pick();
     }
-    const g = scene.worldToGrid(x, y);
+    const pp = this.partPos(x, y);
+    const g = scene.worldToGrid(pp.x, pp.y);
     d.part.x = g.x;
     d.part.y = g.y;
     scene.updateWorld();
@@ -228,7 +237,9 @@ export class PlaySession {
       this.commit(d.prev);
       return;
     }
-    const g = scene.worldToGrid(x, y);
+    // 落点按元件显示位置(触屏在手指上方);"放回背包"按手指位置判断
+    const pp = this.partPos(x, y);
+    const g = scene.worldToGrid(pp.x, pp.y);
     const cx = Math.round(g.x);
     const cy = Math.round(g.y);
     if (scene.inGrid(cx, cy) && scene.canPlace(cx, cy, part)) {

@@ -110,6 +110,7 @@ button:disabled { cursor: default; }
   transition: transform 0.15s ease;
 }
 .icon-btn:active { transform: scale(0.92); }
+.icon-btn.active { background: var(--metal); }
 .btn {
   min-height: 48px; padding: 0 22px;
   border-radius: 16px;
@@ -192,6 +193,14 @@ button:disabled { cursor: default; }
 .monster-wrap.mood-think .m-head, .monster-wrap.mood-think .m-body { animation: m-think 0.8s ease-in-out infinite alternate; }
 .monster-wrap.mood-silly { transform: translate(72px, 42px) scale(0.9); transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); z-index: 3; }
 .monster-wrap.mood-silly .m-tongue { animation: tongue 0.9s ease-in-out infinite; }
+
+/* ---------------- Three.js 增强（可选）：canvas 叠在舞台底层，就绪后隐藏 DOM 宝箱与怪兽 ---------------- */
+.stage3d { position: absolute; inset: 0; z-index: 1; }
+.scene3d-canvas { display: block; width: 100% !important; height: 100% !important; cursor: grab; }
+.scene3d-canvas:active { cursor: grabbing; }
+.stage.is-3d .chest, .stage.is-3d .monster-wrap { display: none; }
+.stage.is-3d .stage3d { z-index: 1; }
+.stage.is-3d .speech, .stage.is-3d .known, .stage.is-3d .secret-reveal { z-index: 6; }
 
 /* 怪兽待机：每只各有一个专属小动作（GDD 9.4） */
 @keyframes idle-bob { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-4px) } }

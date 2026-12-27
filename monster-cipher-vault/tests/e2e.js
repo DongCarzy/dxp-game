@@ -26,6 +26,7 @@ function boot(storage) {
   const vc = new VirtualConsole();
   vc.on('jsdomError', (e) => errors.push(e.message));
   vc.on('error', (...a) => errors.push(a.join(' ')));
+  vc.on('warn', (...a) => { if (process.env.WARN) console.log('WARN', ...a); });
   const dom = new JSDOM(html, {
     url: 'http://localhost/',
     runScripts: 'dangerously',
@@ -491,26 +492,31 @@ async function testPolish() {
   click(window, $('.mode-card[data-mode="apprentice"]', doc));
   await sleep(50);
   const key = (k) => doc.dispatchEvent(new window.KeyboardEvent('keydown', { key: k, bubbles: true }));
-  key('1');
-  key('2');
-  key('3');
+  const sec = readSession(window).secret;
+  const kOf = (p) => String(['star', 'moon', 'bolt', 'heart'].indexOf(p) + 1);
+  const g1 = sec[1], g2 = sec[0], g3 = sec[2]; // 交换前两位，保证不是答案
+  key(kOf(g1));
+  key(kOf(g2));
+  key(kOf(g3));
   await sleep(20);
-  check('数字键 1/2/3 放入前三个图案', $$('#current-row .slot.filled', doc).length === 3 && readSession(window).draft[0] === 'star');
+  check('数字键放入三个图案', $$('#current-row .slot.filled', doc).length === 3 && readSession(window).draft[0] === g1 && readSession(window).draft[1] === g2);
   key('Backspace');
   await sleep(20);
   check('Backspace 撤销最后一个', $$('#current-row .slot.filled', doc).length === 2 && readSession(window).draft[2] === null);
-  key('3');
+  key(kOf(g3));
   await sleep(20);
-  check('Enter 提交', $('.row', doc).length === 1 || $('#btn-submit', doc).classList.contains('pulling'), 'draft=' + JSON.stringify(readSession(window).draft) + ' rows=' + $('.row', doc).length + ' busy=' + $('#btn-submit', doc).className);
+  key('Enter');
+  await sleep(30);
+  check('Enter 提交', $$('.row', doc).length === 1, 'draft=' + JSON.stringify(readSession(window) && readSession(window).draft));
   await sleep(300 + 120 * 3 + 300);
   check('提交后 aria-live 播报线索结果', /线索：\d 个绿灯，\d 个黄灯，\d 个灰灯/.test($('#live', doc).textContent), $('#live', doc).textContent);
-  key('1');
+  key(kOf(sec[0]));
   await sleep(20);
   click(window, $('#tool-mark', doc));
   await sleep(10);
-  key('2');
+  key(kOf(sec[0]));
   await sleep(10);
-  check('标记模式下数字键 = 打标记', readSession(window).marks.moon === 'excluded');
+  check('标记模式下数字键 = 打标记', readSession(window).marks[sec[0]] === 'excluded' && $$('#current-row .slot.filled', doc).length === 1);
 
   // 待机台词：直接等到下一次 idle tick（最长 22s）
   const before = $('#speech', doc).textContent;
@@ -528,6 +534,97 @@ async function testPolish() {
   window.close();
 }
 
+
+function installMockThree(window) {
+  const mkGeo = () => ({ dispose() {} });
+  class V3 { constructor(x, y, z) { this.x = x || 0; this.y = y || 0; this.z = z || 0; } set(x, y, z) { this.x = x; this.y = y; this.z = z; } addScaledVector(v, s) { this.x += v.x * s; this.y += v.y * s; this.z += v.z * s; } }
+  class Euler { constructor() { this.x = 0; this.y = 0; this.z = 0; } set(x, y, z) { this.x = x; this.y = y; this.z = z; } }
+  class Obj { constructor() { this.position = new V3(); this.rotation = new Euler(); this.scale = new V3(1, 1, 1); this.visible = true; this.userData = {}; this.children = []; } add(c) { this.children.push(c); return c; } remove() {} traverse(cb) { cb(this); this.children.forEach((c) => c.traverse && c.traverse(cb)); } }
+  class Scene extends Obj {}
+  class Group extends Obj {}
+  class Mesh extends Obj { constructor(g, m) { super(); this.geometry = g; this.material = m; } }
+  class Color { constructor(h) { this.h = h || 0; } offsetHSL() {} setHex() {} }
+  class MeshStandardMaterial { constructor(p) { p = p || {}; Object.assign(this, p); this.color = new Color(p.color); } dispose() {} }
+  class MeshBasicMaterial extends MeshStandardMaterial {}
+  class Camera extends Obj { constructor() { super(); this.aspect = 1; } lookAt() {} updateProjectionMatrix() {} }
+  class Light extends Obj { constructor(c, i) { super(); this.intensity = i || 0; } }
+  const renders = { count: 0, disposed: 0 };
+  class WebGLRenderer {
+    constructor() { this.domElement = window.document.createElement('canvas'); }
+    getContext() {
+      return { readPixels(x, y, w, h, f, t, out) { if (renders.forceZero) { out[0] = out[1] = out[2] = out[3] = 0; } else { out[0] = 1; out[1] = 1; out[2] = 1; out[3] = 255; } } };
+    }
+    setPixelRatio() {} setClearColor() {} setSize() {} render() { renders.count++; } dispose() { renders.disposed++; }
+  }
+  class Clock { constructor() { this.t = 0; } getDelta() { return 0.016; } getElapsedTime() { this.t += 0.016; return this.t; } }
+  window.THREE = {
+    Scene, Group, Mesh, Color, MeshStandardMaterial, MeshBasicMaterial, PerspectiveCamera: Camera,
+    HemisphereLight: Light, DirectionalLight: Light, PointLight: Light, WebGLRenderer, Clock, Vector3: V3,
+    BoxGeometry: function () { return mkGeo(); }, SphereGeometry: function () { return mkGeo(); },
+    CylinderGeometry: function () { return mkGeo(); }, ConeGeometry: function () { return mkGeo(); }, TorusGeometry: function () { return mkGeo(); },
+    sRGBEncoding: 'srgb', __renders: renders,
+  };
+  window.WebGLRenderingContext = function () {};
+  window.HTMLCanvasElement.prototype.getContext = function () { return {}; };
+  return renders;
+}
+
+async function test3D() {
+  console.log('\n[流程 9] Three.js 增强（mock）：挂载/替换 DOM、开盖/晃动/半开钩子、拖动、销毁、开关、加载失败回退');
+  const storage = new JSDOM('', { url: 'http://localhost/' }).window.localStorage;
+  let { window, document: doc, errors } = boot(storage);
+  await sleep(50);
+  check('无 WebGL 时保持 DOM 宝箱（回退）', !!$('#btn-3d', doc) === false);
+  const renders = installMockThree(window);
+  click(window, $('.mode-card[data-mode="apprentice"]', doc));
+  await sleep(120);
+  check('游戏顶栏有 3D/2D 开关，默认 3D', $('#btn-3d', doc).textContent === '3D' && $('#btn-3d', doc).classList.contains('active'));
+  check('WebGL 可用时挂载 3D 场景并隐藏 DOM 宝箱', $('.stage', doc).classList.contains('is-3d') && !!$('.scene3d-canvas', doc));
+  check('渲染循环在跑', renders.count > 0, 'renders=' + renders.count);
+  const s = readSession(window);
+  await fillDraft(window, doc, [s.secret[1], s.secret[0], s.secret[2]]);
+  await submitAndWait(window, doc, 3);
+  check('猜错：3D shake 钩子无异常', $('.stage', doc).classList.contains('is-3d'));
+  await fillDraft(window, doc, s.secret);
+  await submitAndWait(window, doc, 3);
+  await sleep(1600);
+  check('胜利：3D open 钩子无异常，仍渲染中', $('.stage', doc).classList.contains('is-3d') && renders.count > 0);
+  click(window, $$('.modal .btn', doc).find((b) => b.textContent.includes('回到主页')));
+  await sleep(60);
+  check('回主页时销毁场景（移除 canvas）', !$('.scene3d-canvas', doc) && renders.disposed >= 1);
+
+  click(window, $('.mode-card[data-mode="apprentice"]', doc));
+  await sleep(120);
+  check('再次进入重新挂载', !!$('.scene3d-canvas', doc));
+  click(window, $('#btn-3d', doc));
+  await sleep(60);
+  check('切换到 2D：场景销毁、显示 DOM 宝箱、设置持久化', !$('.scene3d-canvas', doc) && !$('.stage', doc).classList.contains('is-3d') && JSON.parse(storage.getItem('mcv.settings')).use3d === false && $('#btn-3d', doc).textContent === '2D');
+  click(window, $('#btn-3d', doc));
+  await sleep(120);
+  check('切换回 3D：重新挂载', !!$('.scene3d-canvas', doc) && $('.stage', doc).classList.contains('is-3d'));
+
+  // 加载失败回退
+  click(window, $('#btn-back', doc));
+  await sleep(40);
+  window.MCV.scene3d.load = () => Promise.reject(new Error('offline'));
+  click(window, $('.mode-card[data-mode="apprentice"]', doc));
+  await sleep(120);
+  check('Three.js 加载失败时回退到 DOM 宝箱', !$('.scene3d-canvas', doc) && !$('.stage', doc).classList.contains('is-3d') && !!$('#chest', doc));
+  check('无脚本错误', errors.length === 0, errors.join('; '));
+  window.close();
+
+  // 首帧探针：上下文存在但像素全透明（无头/驱动残缺）→ 回退 DOM
+  ({ window, document: doc } = boot(storage));
+  await sleep(50);
+  const r2 = installMockThree(window);
+  r2.forceZero = true;
+  window.MCV.scene3d.load = () => Promise.resolve(window.THREE);
+  click(window, $('.mode-card[data-mode="apprentice"]', doc));
+  await sleep(120);
+  check('WebGL 画不出内容时（首帧像素全透明）自动回退 DOM 宝箱', !$('.scene3d-canvas', doc) && !$('.stage', doc).classList.contains('is-3d') && !!$('#chest', doc) && !$('#chest', doc).closest('.stage').classList.contains('is-3d'));
+  window.close();
+}
+
 (async () => {
   await testFullFlow();
   await testLoseAndRetry();
@@ -535,6 +632,7 @@ async function testPolish() {
   await testDaily();
   await testDuo();
   await testPolish();
+  await test3D();
   console.log('\n' + (failed ? '❌' : '✅') + ' e2e 通过 ' + passed + ' / ' + (passed + failed) + ' 条');
   process.exit(failed ? 1 : 0);
 })().catch((e) => {

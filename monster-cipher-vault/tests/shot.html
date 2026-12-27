@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>截图辅助页</title>
+<link rel="stylesheet" href="../src/css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" onerror="window.__threeFailed=true"></script>
+</head>
+<body>
+<div id="app" class="app-root"></div>
+<div id="modal-root"></div>
+<div id="confetti-root" aria-hidden="true"></div>
+<div id="toast-root" aria-live="polite"></div>
+<div id="live" class="sr-only" aria-live="polite"></div>
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var state = q.get('state') || 'game';
+    var mode = q.get('mode') || 'apprentice';
+    var store = window.localStorage;
+    function unlockAll() {
+      var modes = {};
+      ['apprentice', 'detective', 'master', 'endless'].forEach(function (m, i) {
+        modes[m] = { box: i, clears: 4, stars: [3, 2, 3, 1] };
+      });
+      store.setItem('mcv.progress', JSON.stringify({ modes: modes, streak: 2 }));
+      var owned = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'w1', 'w2', 's1', 'o1', 'o3', 'o6'];
+      store.setItem('mcv.museum', JSON.stringify(owned.map(function (id, i) { return { toyId: id, at: Date.now() - i * 86400000, modeId: 'detective' }; })));
+      store.setItem('mcv.achievements', JSON.stringify({ first: 1, 'one-look': 1, streak3: 1 }));
+    }
+    unlockAll();
+    if (q.get('no3d')) store.setItem('mcv.settings', JSON.stringify({ muted: true, use3d: false }));
+    else store.setItem('mcv.settings', JSON.stringify({ muted: true, use3d: true }));
+    var modeCfg = {
+      apprentice: { n: 3, set: ['star', 'moon', 'bolt', 'heart'] },
+      detective: { n: 4, set: ['star', 'moon', 'bolt', 'heart', 'mushroom'] },
+      master: { n: 4, set: ['star', 'moon', 'bolt', 'heart', 'mushroom', 'crown'] },
+      endless: { n: 5, set: ['star', 'moon', 'bolt', 'heart', 'mushroom', 'crown'] },
+    }[mode];
+    if (state === 'game' || state === 'lost' || state === 'game3d') {
+      var cfg = modeCfg;
+      var secret = cfg.set.slice(0, cfg.n);
+      var mkGuess = function (arr) { return arr.slice(); };
+      var s0 = mkGuess(secret);
+      var s1 = [s0[1], s0[0]].concat(s0.slice(2));
+      var s2 = [cfg.set[cfg.n % cfg.set.length]].concat(s0.slice(1));
+      var session = {
+        modeId: mode, boxIndex: 1, secret: secret,
+        history: [
+          { guess: s1, exact: 1, partial: 2 },
+          { guess: s2, exact: 0, partial: cfg.n - 1 },
+        ],
+        draft: s0.slice(0, Math.max(1, cfg.n - 2)).concat(new Array(Math.min(2, cfg.n - 1)).fill(null)),
+        marks: {}, marksMade: 0,
+        propsLeft: { magnifier: 1, excludePen: 1 }, propsUsed: false,
+        revealed: new Array(cfg.n).fill(false), status: 'playing',
+        retriesUsed: 0, stuck: 0, hintShown: false, marksDirty: false, startedAt: Date.now(),
+      };
+      if (cfg.n >= 3) session.marks[cfg.set[cfg.set.length - 1]] = 'excluded';
+      if (cfg.set.length > 4) session.marks[cfg.set[3]] = 'sure';
+      if (state === 'lost') { session.status = 'lost'; session.history = []; for (var i = 0; i < 8; i++) session.history.push({ guess: s1, exact: 1, partial: 2 }); }
+      store.setItem('mcv.session', JSON.stringify(session));
+    } else {
+      store.removeItem('mcv.session');
+    }
+  })();
+  window.addEventListener('load', function () {
+    var q = new URLSearchParams(location.search);
+    var state = q.get('state') || 'game';
+    var err = document.createElement('pre');
+    err.style.cssText = 'position:fixed;left:0;bottom:0;background:#fff;color:#b91c1c;font-size:10px;z-index:9999;max-width:480px;white-space:pre-wrap';
+    document.body.appendChild(err);
+    window.addEventListener('error', function (e) { err.textContent += 'ERR ' + e.message + '\n'; });
+    setTimeout(function () {
+      try {
+        if (state === 'museum') MCV.app.renderMuseum();
+        else if (state === 'rules') MCV.app.showRules();
+        else if (state === 'game3d') {
+          MCV.app.startSession(q.get('mode') || 'master', 1);
+          var st = MCV.app.getState();
+          st.session.draft = [st.session.secret[1], st.session.secret[0]].concat(st.session.secret.slice(2));
+          var kb = document.querySelectorAll('.key');
+          for (var i = 0; i < kb.length; i++) { if (i % 2) kb[i].dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })); }
+          MCV.app.getState().session.draft = MCV.app.getState().session.draft;
+          err.textContent += 'is-3d=' + document.querySelector('.stage').classList.contains('is-3d') + ' webgl=' + MCV.scene3d.supported() + ' three=' + !!window.THREE + '\n';
+        }
+      } catch (e) { err.textContent += 'EXC ' + e.message + '\n'; }
+    }, 50);
+  });
+</script>
+<script src="../src/js/engine.js"></script>
+<script src="../src/js/data.js"></script>
+<script src="../src/js/storage.js"></script>
+<script src="../src/js/audio.js"></script>
+<script src="../src/js/scene3d.js"></script>
+<script src="../src/js/app.js"></script>
+</body>
+</html>

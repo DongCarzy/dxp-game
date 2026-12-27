@@ -1,0 +1,11 @@
+{
+  "appId": "com.dongcarzy.dxpgame",
+  "appName": "DXP 游戏",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

@@ -224,37 +224,51 @@ class App {
 
   bindInput() {
     const c = this.canvas;
+    this.activePointer = null; // 触屏多指隔离:同一时间只响应一根手指
+    this.touchInput = window.matchMedia?.('(pointer: coarse)').matches ?? false;
     c.addEventListener('pointerdown', (e) => {
       e.preventDefault();
-      c.setPointerCapture(e.pointerId);
+      if (this.activePointer !== null && e.pointerId !== this.activePointer) return; // 忽略第二根手指
+      this.activePointer = e.pointerId;
+      try {
+        c.setPointerCapture(e.pointerId);
+      } catch {
+        /* 某些浏览器在合成事件上不支持 */
+      }
       this.pointerDown = true;
       const p = this.toLogical(e);
       this.pointer = p;
-      this.onPointerDown(p.x, p.y);
+      this.onPointerDown(p.x, p.y, e.pointerType === 'touch');
     });
     c.addEventListener('pointermove', (e) => {
+      if (this.activePointer !== null && e.pointerId !== this.activePointer) return;
       const p = this.toLogical(e);
       this.pointer = p;
       this.ui.hover = this.ui.buttons.find((b) => !b.disabled && p.x >= b.hx && p.x <= b.hx + b.hw && p.y >= b.hy && p.y <= b.hy + b.hh)?.id || null;
       this.onPointerMove(p.x, p.y);
     });
     const up = (e) => {
+      if (this.activePointer !== null && e.pointerId !== this.activePointer) return;
+      this.activePointer = null;
       this.pointerDown = false;
       const p = this.toLogical(e);
       this.onPointerUp(p.x, p.y);
     };
     c.addEventListener('pointerup', up);
     c.addEventListener('pointercancel', up);
+    // iOS Safari:阻止页面橡皮筋滚动与双击缩放
+    c.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+    c.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+    c.addEventListener('contextmenu', (e) => e.preventDefault());
     window.addEventListener('keydown', (e) => this.onKey(e));
-    // 首次交互解锁音频
-    const unlock = () => {
-      this.audio.unlock();
-      window.removeEventListener('pointerdown', unlock);
-    };
+    // 首次交互解锁音频(触屏需在 touchend/click 中恢复 AudioContext)
+    const unlock = () => this.audio.unlock();
     window.addEventListener('pointerdown', unlock);
+    window.addEventListener('touchend', unlock);
+    window.addEventListener('click', unlock);
   }
 
-  onPointerDown(x, y) {
+  onPointerDown(x, y, touch = false) {
     const ui = this.ui;
     if (this.screen === 'menu') {
       if (!ui.hitTest(x, y, this) && this.colorGuideOpen) this.colorGuideOpen = false;
@@ -279,7 +293,7 @@ class App {
       return;
     }
     if (ui.hitTest(x, y, this)) return;
-    s.pointerDown(x, y);
+    s.pointerDown(x, y, { touch });
   }
   onPointerMove(x, y) {
     if (this.screen === 'play' && this.session && !this.session.complete) this.session.pointerMove(x, y);
@@ -340,6 +354,26 @@ class App {
       this.drawPlay(ctx);
     }
     drawToast(ctx, this);
+    // 触屏设备竖屏时提示横过来
+    if (this.touchInput && window.innerWidth < window.innerHeight) {
+      ctx.fillStyle = 'rgba(2,6,23,0.85)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.save();
+      ctx.translate(W / 2, H / 2 - 80);
+      const wob = Math.sin(this.time * 2) * 0.15;
+      ctx.rotate(-0.5 + wob);
+      ctx.strokeStyle = PAL.accent;
+      ctx.lineWidth = 8;
+      rr(ctx, -45, -70, 90, 140, 16);
+      ctx.stroke();
+      ctx.fillStyle = PAL.accent;
+      ctx.beginPath();
+      ctx.arc(0, 50, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      text(ctx, '请把设备横过来', W / 2, H / 2 + 90, 32, PAL.text, 'center', 800);
+      text(ctx, '横屏才能看到完整的光路哦', W / 2, H / 2 + 134, 18, PAL.textDim, 'center', 600);
+    }
   }
 
   drawPlay(ctx) {

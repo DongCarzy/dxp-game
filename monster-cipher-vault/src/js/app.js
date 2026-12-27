@@ -4,6 +4,7 @@
  */
 (function () {
   'use strict';
+  const rootConsole = window.console || {};
   const E = MCV.engine;
   const D = MCV.data;
   const Store = MCV.store;
@@ -48,7 +49,7 @@
     progress: null, // { modes: { modeId: { box, clears, stars[] } }, streak }
     museum: [], // [{ toyId, at, modeId }]
     achievements: {}, // { id: timestamp }
-    settings: { muted: false },
+    settings: { muted: false, use3d: true },
     session: null, // 进行中对局
     screen: 'home',
     busy: false,
@@ -56,6 +57,8 @@
     lastLine: {},
     moodTimer: 0,
     confettiTimer: 0,
+    scene3d: null, // Three.js 增强场景（可用时）
+    scene3dToken: 0,
   };
 
   function defaultProgress() {
@@ -84,7 +87,7 @@
     }
     state.museum = Store.get('museum', []) || [];
     state.achievements = Store.get('achievements', {}) || {};
-    state.settings = Object.assign({ muted: false }, Store.get('settings', {}) || {});
+    state.settings = Object.assign({ muted: false, use3d: true }, Store.get('settings', {}) || {});
     Sfx.setMuted(state.settings.muted);
   }
 
@@ -240,8 +243,10 @@
 
   function mood(name, ms) {
     const wrap = $('#monster-wrap');
-    if (!wrap) return;
-    wrap.className = 'monster-wrap mood-' + name + (hasSkin(currentMonster()) ? ' has-skin' : '');
+    if (wrap) {
+      wrap.className = 'monster-wrap mood-' + name + (hasSkin(currentMonster()) ? ' has-skin' : '');
+    }
+    scene3dCall('setMood', name, ms);
     clearTimeout(state.moodTimer);
     state.moodTimer = after(ms || 2400, () => {
       wrap.className = 'monster-wrap mood-idle' + (hasSkin(currentMonster()) ? ' has-skin' : '');
@@ -250,6 +255,65 @@
 
   function hasSkin(monster) {
     return !!(monster && setComplete(monster.set));
+  }
+
+  /* ---------------- Three.js 增强（GDD 10.3）：挂载 / 卸载 / 状态钩子 ---------------- */
+  function dispose3D() {
+    state.scene3dToken++;
+    if (state.scene3d) {
+      try {
+        state.scene3d.dispose();
+      } catch (e) {
+        /* ignore */
+      }
+      state.scene3d = null;
+    }
+  }
+  function scene3dCall(fn, a, b) {
+    if (state.scene3d && typeof state.scene3d[fn] === 'function') {
+      try {
+        state.scene3d[fn](a, b);
+      } catch (e) {
+        /* 场景出错不影响游戏逻辑 */
+      }
+    }
+  }
+  function tryMount3D() {
+    dispose3D();
+    const stage = $('.stage');
+    const mount = $('#stage3d');
+    if (!stage || !mount) return;
+    if (!state.settings.use3d || !MCV.scene3d || !MCV.scene3d.supported()) return;
+    const monster = currentMonster();
+    const s = state.session;
+    const token = state.scene3dToken;
+    MCV.scene3d
+      .load()
+      .then((THREE) => {
+        if (token !== state.scene3dToken || !state.session || state.session !== s || !$('#stage3d')) return;
+        state.scene3d = MCV.scene3d.create(THREE, mount, { monsterId: monster.id, monsterColor: monster.color });
+        stage.classList.add('is-3d');
+        if (s.status === 'lost') scene3dCall('half');
+      })
+      .catch((err) => {
+        /* 加载或初始化失败：保持 DOM 版本 */
+        if (rootConsole && rootConsole.warn) rootConsole.warn('[mcv] 3D 未启用，回退 DOM：', err && err.message ? err.message : err);
+      });
+  }
+
+  function toggle3D() {
+    state.settings.use3d = !state.settings.use3d;
+    saveSettings();
+    Sfx.tap();
+    if (state.screen === 'game' && state.session) renderGame();
+    update3DButton();
+  }
+  function update3DButton() {
+    const el = $('#btn-3d');
+    if (!el) return;
+    el.textContent = state.settings.use3d ? '3D' : '2D';
+    el.setAttribute('aria-label', state.settings.use3d ? '切换到平面版宝箱' : '切换到 3D 宝箱');
+    el.classList.toggle('active', state.settings.use3d);
   }
 
   /* ---------------- DOM：弹窗 / 提示 / 撒花 ---------------- */
@@ -332,6 +396,7 @@
     state.screen = 'home';
     closeModal();
     stopIdleTalker();
+    dispose3D();
     saveSession();
     renderHome();
   }
@@ -540,6 +605,7 @@
     state.screen = 'museum';
     closeModal();
     stopIdleTalker();
+    dispose3D();
     const app = $('#app');
     const owned = uniqueOwned().length;
     const dailyStreakNow = dailyStreak(todayKey());
@@ -605,6 +671,7 @@
     const mode = currentMode();
     const monster = currentMonster();
     const app = $('#app');
+    dispose3D();
     app.innerHTML =
       '<div class="panel game">' +
       '<div class="topbar">' +
@@ -612,9 +679,11 @@
       '<div class="hud">' + hudTitleHtml(s, mode) +
       '<div class="dots" id="hud-dots"></div></div>' +
       '<button class="icon-btn" id="btn-rules" aria-label="规则">?</button>' +
+      '<button class="icon-btn" id="btn-3d" aria-label="切换 3D">3D</button>' +
       '<button class="icon-btn" id="btn-sound" aria-label="音效"></button>' +
       '</div>' +
       '<div class="stage">' +
+      '<div class="stage3d" id="stage3d"></div>' +
       '<div class="secret-reveal" id="secret-reveal" aria-live="polite"></div>' +
       '<div class="monster-wrap mood-idle' + (hasSkin(monster) ? ' has-skin' : '') + '" id="monster-wrap">' + D.monsterSVG(mode.monster, hasSkin(monster)) + '</div>' +
       '<div class="chest idle" id="chest"><div class="inside"></div><div class="glow"></div><div class="lid"><div class="lid-face"><i class="band"></i><i class="lock top"></i></div></div><div class="body"><i class="band"></i><i class="lock bottom"></i><div class="eyes"><i></i><i></i></div></div></div>' +
@@ -635,6 +704,7 @@
       '</div>';
 
     updateSoundButton();
+    update3DButton();
     $('#btn-back').addEventListener('click', () => {
       Sfx.tap();
       goHome();
@@ -643,6 +713,7 @@
       Sfx.tap();
       showRules();
     });
+    $('#btn-3d').addEventListener('click', toggle3D);
     $('#btn-sound').addEventListener('click', toggleSound);
     $('#btn-submit').addEventListener('click', submitGuess);
     $('#tool-mark').addEventListener('click', () => {
@@ -668,6 +739,7 @@
     updateSubmit();
     say('idle');
     startIdleTalker();
+    tryMount3D();
 
     if (s.status === 'lost') {
       showReveal(true);
@@ -1064,6 +1136,7 @@
     }
     Sfx.wrong();
     mood('sad');
+    scene3dCall('shake');
 
     if (exhausted(s, mode)) {
       onLose();
@@ -1091,6 +1164,7 @@
   function celebrateWin() {
     const chest = $('#chest');
     if (chest) chest.className = 'chest open';
+    scene3dCall('open');
     Sfx.win();
     confetti(20);
     mood('happy', 3000);
@@ -1233,6 +1307,7 @@
     saveSession();
     const chest = $('#chest');
     if (chest) chest.className = 'chest half';
+    scene3dCall('half');
     mood('silly', 2600);
     Sfx.lose();
     say('lose');
@@ -1463,8 +1538,18 @@
     window.addEventListener('pagehide', saveSession);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') saveSession();
+      scene3dCall('pause', document.visibilityState === 'hidden');
     });
   }
+
+/* 调试/测试钩子：只读访问内部状态 */
+MCV.app = {
+  getState: function () { return state; },
+  startSession: startSession,
+  renderMuseum: renderMuseum,
+  goHome: goHome,
+  showRules: showRules,
+};
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

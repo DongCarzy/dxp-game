@@ -465,6 +465,10 @@ export function drawMenu(ctx, ui, app) {
   text(ctx, `★ ${total}`, 1148, 44, 20, PAL.accent, 'center', 800);
   text(ctx, `共 ${app.levels.length * 3} 颗`, 1148, 70, 12, PAL.textDim, 'center', 600);
   ui.button(ctx, app, { id: 'menuSound', x: 1216, y: 22, w: 48, h: 48, icon: app.settings.sound ? ICONS.sound : ICONS.soundOff, kind: 'ghost', onClick: () => app.toggleSound() });
+  // 从游戏盒首页进入时,菜单左上角提供明确的返回入口
+  if (window.DXP_HOME_URL) {
+    ui.button(ctx, app, { id: 'dxpHome', x: 16, y: 22, w: 124, h: 44, label: '🏠 首页', kind: 'wood', small: true, onClick: () => { location.href = window.DXP_HOME_URL; } });
+  }
 
   // ===== 章节标签(每章 4 关,一页一章) =====
   const tabW = 150;

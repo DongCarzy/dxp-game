@@ -18,6 +18,7 @@
   var path = ref.replace(/^[a-z]+:\/\/[^/]+/i, '').split(/[?#]/)[0];
   if (!/\/index\.html$/.test(path) || /\/games\//.test(path)) return;
   var home = ref.split(/[?#]/)[0];
+  window.DXP_HOME_URL = home; // 供游戏自己的菜单使用
   var b = document.createElement('a');
   b.href = home; b.textContent = '🏠 首页'; b.title = '返回游戏首页';
   b.setAttribute('aria-label', '返回游戏首页');

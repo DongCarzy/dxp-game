@@ -5,19 +5,13 @@ import { COLOR_HEX, COLOR_NAME, Y, M, C, R, G, B, W } from './core/color.js';
 import { PART_NAME, invKey } from './scene.js';
 import { SKINS, skinUnlocked } from './skins.js';
 import { CHAPTERS, CHAPTER_IDS, chapterOf } from './levels/index.js';
+import { T, clayRect } from './render/tokens.js';
 
 const TAU = Math.PI * 2;
 export const TOP_H = 64;
 
-export function rr(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
-}
+export { rr } from './render/tokens.js';
+import { rr } from './render/tokens.js';
 
 export class UI {
   constructor() {
@@ -38,56 +32,49 @@ export class UI {
     return false;
   }
 
-  /** 注册按钮:视觉矩形 (x,y,w,h),触控区域至少 64×64 */
+  /** 注册按钮:视觉矩形 (x,y,w,h);触控区域至少 tapMin×tapMin(≈48 物理像素),四周向外扩展 */
   button(ctx, app, { id, x, y, w, h, label, icon, kind = 'primary', disabled = false, onClick, small = false }) {
-    const hx = x + w / 2 - Math.max(w, 64) / 2;
-    const hy = y + h / 2 - Math.max(h, 64) / 2;
-    this.buttons.push({ id, hx, hy, hw: Math.max(w, 64), hh: Math.max(h, 64), disabled, onClick });
-    const pressed = app.pointerDown && this.hover === id;
-    const oy = pressed ? 2 : 0;
+    const hit = Math.max(w, h, T.tapMin);
+    const hx = x + w / 2 - hit / 2;
+    const hy = y + h / 2 - hit / 2;
+    this.buttons.push({ id, hx, hy, hw: hit, hh: hit, disabled, onClick });
+    const pressed = app.pointerDown && this.hover === id && !disabled;
+    const oy = pressed ? T.press : 0;
+    const r = h >= 40 ? T.rMd : h / 2;
     ctx.save();
     ctx.translate(0, oy);
+    let textColor;
     if (kind === 'primary') {
       const g = ctx.createLinearGradient(0, y, 0, y + h);
-      g.addColorStop(0, '#fcd34d');
-      g.addColorStop(1, PAL.accent);
-      ctx.fillStyle = disabled ? 'rgba(148,163,184,0.35)' : g;
-      rr(ctx, x, y, w, h, h / 2);
-      ctx.fill();
-      ctx.strokeStyle = disabled ? 'rgba(100,116,139,0.5)' : PAL.accentDark;
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.fillStyle = '#1f2937';
+      g.addColorStop(0, T.primaryHi);
+      g.addColorStop(1, T.primary);
+      clayRect(ctx, x, y, w, h, r, { fill: g, stroke: disabled ? T.border : T.primaryDark, disabled, shadow: !pressed });
+      textColor = disabled ? T.inkMuted : T.onPrimary;
     } else if (kind === 'wood') {
       const g = ctx.createLinearGradient(0, y, 0, y + h);
-      g.addColorStop(0, PAL.woodHi);
-      g.addColorStop(1, PAL.wood);
-      ctx.fillStyle = g;
-      rr(ctx, x, y, w, h, Math.min(14, h / 2));
-      ctx.fill();
-      ctx.strokeStyle = PAL.woodDark;
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.fillStyle = PAL.text;
+      g.addColorStop(0, T.woodHi);
+      g.addColorStop(1, T.wood);
+      clayRect(ctx, x, y, w, h, r, { fill: g, stroke: T.woodDark, disabled, shadow: !pressed });
+      textColor = disabled ? T.inkMuted : '#fff7ed';
+    } else if (kind === 'danger') {
+      clayRect(ctx, x, y, w, h, r, { fill: T.danger, stroke: '#7f1d1d', disabled, shadow: !pressed });
+      textColor = '#fff';
     } else {
-      ctx.fillStyle = disabled ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.12)';
-      rr(ctx, x, y, w, h, Math.min(14, h / 2));
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(226,232,240,0.35)';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-      ctx.fillStyle = disabled ? 'rgba(226,232,240,0.4)' : PAL.text;
+      // ghost:面板色 + 描边
+      clayRect(ctx, x, y, w, h, r, { fill: disabled ? T.surface : T.surface2, stroke: T.border, disabled, shadow: !pressed, lip: !disabled });
+      textColor = disabled ? T.inkMuted : T.ink;
     }
     const cx = x + w / 2;
     const cy = y + h / 2;
     if (icon) {
-      ctx.strokeStyle = ctx.fillStyle;
-      ctx.fillStyle = ctx.fillStyle;
-      icon(ctx, cx, cy, Math.min(w, h) * 0.34);
+      ctx.strokeStyle = textColor;
+      ctx.fillStyle = textColor;
+      icon(ctx, cx, cy, Math.min(w, h) * 0.3);
     } else if (label) {
-      ctx.font = font(small ? 16 : 18, 700);
+      ctx.font = font(small ? 15 : 17, 800);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
+      ctx.fillStyle = textColor;
       ctx.fillText(label, cx, cy + 1);
     }
     ctx.restore();

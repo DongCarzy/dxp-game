@@ -40,7 +40,7 @@ games/
 ├── light-prism-mage/              ← 光影魔法师(Canvas,ES 模块)
 ├── monster-cipher-vault/          ← 怪兽密码箱(DOM + 可选 three.js 3D)
 ├── little-burger-factory/         ← 小小汉堡工厂(DOM)
-└── *---游戏开发文档.md             ← 三款游戏的 GDD(设计意图、机制、关卡表)
+└── <游戏>/docs/GDD.md              ← 三款游戏各自的设计文档(机制约定、关卡表)
 ```
 
 三个游戏**独立可运行**,不依赖 app/;app/ 通过同步脚本把它们打包。改游戏代码请改游戏目录下的源码,**不要直接改 `app/www/`**(会被下一次同步覆盖)。
@@ -131,7 +131,7 @@ NOTES="这次更新了什么" ./deploy.sh
 2. **必须写 `solution`**(官方解法),否则测试不通过;`starParts` ≥ 解法元件数
 3. 运行 `node test/selftest.mjs`,新关卡会自动纳入验证
 4. 选关菜单按 `chapter` 分页,每章 4 关;章节名在 `src/levels/index.js` 的 `CHAPTERS`
-5. 同步到 GDD 第 9 节的关卡表
+5. 同步到 `docs/GDD.md` 第 9 节的关卡表
 
 ### 6.2 重新生成 25–100 关
 

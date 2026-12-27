@@ -33,6 +33,18 @@
   --dx-shadow-far: 0 10px 24px rgba(2, 6, 23, 0.55);
   --dx-shadow-lip: inset 0 -5px 0 rgba(0, 0, 0, 0.25);
   --dx-shadow-pop: 0 0 0 4px rgba(251, 191, 36, 0.6);
+  --dx-shadow-near-color: rgba(67, 20, 7, 0.22);
+  --dx-lip-color: rgba(0, 0, 0, 0.10);
+  --dx-wood: #d97706;
+  --dx-wood-hi: #fbbf24;
+  --dx-wood-dark: #b45309;
+
+  /* Canvas 绘制用的原始值(光影魔法师从计算样式读取) */
+  --dx-shadow-near-color: rgba(0, 0, 0, 0.45);
+  --dx-lip-color: rgba(0, 0, 0, 0.25);
+  --dx-wood: #8b5e3c;        /* 木色按钮(关卡 / 提示),来自 GDD 调色板 */
+  --dx-wood-hi: #c69c6d;
+  --dx-wood-dark: #5c3d26;
 }
 
 /* ---------- 每款游戏的副色(统一语法下的「各自气质」) ---------- */

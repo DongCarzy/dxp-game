@@ -1,6 +1,8 @@
 # AGENTS.md — 给 AI 编程助手 / 新接手者的项目指南
 
-本项目是「DXP 游戏盒」:三款面向 6–10 岁儿童的浏览器益智游戏 + 一个 Capacitor 安卓壳 + 一套自托管部署脚本。
+本项目是「DXP 游戏盒」:一款面向 6–10 岁儿童的**安卓 App**(Capacitor 壳 + 三款 HTML/Canvas 游戏)+ 一套自托管的 APK 分发与自动更新方案。
+
+**产品形态只有安卓 App,没有 Web 版。** 服务器只负责提供 APK 下载、版本清单和一个手机安装页。
 
 > 请先通读本文件再动手。本项目有很多"看起来能跑、实际在手机上会坏"的坑,都记录在 §8。
 
@@ -11,11 +13,11 @@
 ```
 games/
 ├── AGENTS.md                      ← 本文件
-├── deploy.sh                      ← 一键发布(构建 APK + 上传 APK/清单 + 部署网页)
+├── deploy.sh                      ← 一键发布(构建 APK → 清单/安装页 → 上传 → 复制 APK 到桌面)
 ├── deploy/
-│   ├── deploy.sh                  ← 网页部署(rsync + Nginx 配置 + 健康检查)
-│   ├── publish-apk.sh             ← 生成 deploy/site/downloads/*.apk 与 update/latest.json
-│   ├── nginx.conf                 ← 站点配置(端口占位符 __PORT__,由部署脚本替换)
+│   ├── deploy.sh                  ← 上传 deploy/site/ + Nginx 配置 + 健康检查
+│   ├── publish-apk.sh             ← 生成 deploy/site/:downloads/*.apk、update/latest.json、安装页 index.html
+│   ├── nginx.conf                 ← 站点配置(端口占位符 __PORT__,由部署脚本替换;只提供安装页/下载/清单)
 │   └── site/                      ← 发布产物(已 gitignore,不要提交)
 ├── app/                           ← Capacitor 安卓壳
 │   ├── home/index.html            ← 游戏盒首页(三个游戏入口 + App 版本/更新提示)
@@ -68,7 +70,7 @@ bash app/scripts/sync-games.sh     # 同步到 app/www(光影的关卡 JSON 也�
 
 ## 4. 发布流程
 
-### 4.1 发布新版 App + 网页(日常)
+### 4.1 发布新版 App
 
 ```bash
 # 1. 改版本号(两处)
@@ -78,29 +80,26 @@ bash app/scripts/sync-games.sh     # 同步到 app/www(光影的关卡 JSON 也�
 NOTES="这次更新了什么" ./deploy.sh
 ```
 
-`./deploy.sh` 会:检查服务器上的版本号是否已经 ≥ 本地(防止发了新包用户却收不到更新提示)→ 构建 APK → 打包到 `app/dist/` → 生成版本清单 → 上传 → 健康检查。
+`./deploy.sh` 会:检查服务器上的版本号是否已经 ≥ 本地(防止发了新包用户却收不到更新提示)→ 构建 APK → 打包到 `app/dist/` → 生成版本清单和安装页 → 上传 → 健康检查 → 把 APK 复制到桌面(`COPY_TO_DESKTOP=0` 可关闭)。
 
 ### 4.2 其他模式
 
 | 命令 | 用途 |
 |---|---|
-| `./deploy.sh --no-build` | 网页有改动,APK 不变(用 dist/ 里已有的 APK) |
-| `./deploy.sh --web` | 只部署网页,完全不碰 APK |
+| `./deploy.sh --no-build` | 不重新构建,用 dist/ 里已有的 APK 重新发布 |
 | `./deploy.sh --force` | 跳过版本号检查(仅在服务器上的版本还没人安装时使用) |
 
 ### 4.3 服务器信息
 
 - 地址:`deploy@8.146.206.196`(阿里云 Ubuntu 20.04,SSH 免密,sudo 免密)
-- 站点目录:`/opt/dxp-games/www/`,Nginx 配置软链到 `/opt/dxp-games/nginx.conf`
+- 站点目录:`/opt/dxp-games/www/`(只有 `index.html` 安装页、`downloads/`、`update/`),Nginx 配置软链到 `/opt/dxp-games/nginx.conf`
 - 对外端口:**8080**(80/443 需域名备案,已被风控,不要改回)
-- 公开地址:`http://8.146.206.196:8080/`;APK 下载 `/downloads/<file>.apk`;版本清单 `/update/latest.json`
+- 公开地址:`http://8.146.206.196:8080/`(手机安装页);APK 下载 `/downloads/<file>.apk`;版本清单 `/update/latest.json`
 - 改端口:`NGINX_PORT=9000 ./deploy.sh`,并同步修改 `app/home/update.js` 的 `UPDATE_BASE` 和 `deploy/publish-apk.sh` 的 `PUBLIC_BASE`,再到阿里云安全组放行新端口
 
-### 4.4 发布后把 APK 放到桌面
+### 4.4 首次安装
 
-```bash
-cp app/dist/dxp-game-box-v<版本>-<code>.apk ~/Desktop/DXP游戏盒-v<版本>.apk
-```
+手机浏览器打开 `http://8.146.206.196:8080/`,点「下载安装」;或把桌面的 APK 传到手机安装。之后用户只需打开 App 即可自动更新。
 
 ---
 
@@ -127,8 +126,8 @@ cp app/dist/dxp-game-box-v<版本>-<code>.apk ~/Desktop/DXP游戏盒-v<版本>.a
 
 ## 7. 代码约定
 
-- 所有游戏面向手机横屏;光影魔法师画布固定 1280×720 逻辑坐标后整体缩放,新 UI 元素请按这个坐标系布局,并确认在 844×390(手机横屏)下不重叠
-- 三个游戏的入口页末尾都有一段「🏠 首页」脚本(显示条件见 §8.5),新加游戏时照抄,并把链接加到 `app/home/index.html`
+- 所有游戏面向安卓手机横屏;光影魔法师画布固定 1280×720 逻辑坐标后整体缩放,新 UI 元素请按这个坐标系布局,并确认在 844×390(手机横屏)下不重叠
+- 三个游戏的入口页末尾都有一段「🏠 首页」脚本:只在 App 内(`Capacitor.isNativePlatform()`)显示,链接为相对路径 `../../index.html`。新加游戏时照抄,并把入口加到 `app/home/index.html`
 - 不要把 APK、`app/dist/`、`app/www/games/`、`deploy/site/` 提交到 git(已 gitignore)
 - 提交信息用中文,前缀 `feat / fix / ui / docs`
 - 用户的沟通语言是中文
@@ -144,7 +143,7 @@ Capacitor 用的是手机系统 WebView,不能假设是最新 Chrome。**不要�
 `window.Capacitor.registerPlugin(...)` 只存在于 `@capacitor/core` 的 JS 库里;App 内注入的运行时只有 `Capacitor.nativePromise(pluginName, method, options)` 和 `Capacitor.addListener(pluginName, event, cb)`。调用原生插件请用这两个,参考 `app/home/update.js`。
 
 ### 8.3 App 内 `document.referrer` 为空
-App 内页面由 Capacitor 本地服务器拦截加载,`document.referrer` 不可靠。需要判断"是否从首页进入"时,用 `?from=home` 参数或 `Capacitor.isNativePlatform()`,参考游戏入口页的首页按钮脚本。
+App 内页面由 Capacitor 本地服务器拦截加载,`document.referrer` 不可靠。判断"是否在 App 内"请用 `window.Capacitor && Capacitor.isNativePlatform()`(Capacitor 运行时会注入到所有 `.html` 页面),参考游戏入口页的首页按钮脚本。
 
 ### 8.4 不要把发布产物放进 `app/www/`
 `cap sync` 会把 `www/` 整个打进 APK。曾有旧 APK 被打进新 APK(体积翻倍)。APK 发布产物固定放 `deploy/site/`。
@@ -168,6 +167,6 @@ gradle 在旧 APK 上增量更新时,删除的条目会留下未压缩的空洞�
 - [ ] 三个游戏测试通过
 - [ ] `versionCode` 已递增,`versionName` / `package.json` 版本已更新
 - [ ] `NOTES` 写了用户能看懂的更新说明
-- [ ] `./deploy.sh` 输出「公网访问正常」「服务器内部检查通过」
+- [ ] `./deploy.sh` 输出「公网访问正常」「服务器内部检查通过」,桌面已出现新 APK
 - [ ] 手机上首页底部版本号正确、能提示更新
 - [ ] 代码已提交并推送

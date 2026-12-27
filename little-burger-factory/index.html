@@ -48,5 +48,29 @@
   </div>
 
   <script type="module" src="./src/main.js"></script>
+
+<!-- 从 DXP 游戏盒首页进入时显示"返回首页"按钮(单独打开游戏时不显示) -->
+<script>
+(function () {
+  var ref = document.referrer;
+  if (!ref) return;
+  var path = ref.replace(/^[a-z]+:\/\/[^/]+/i, '').split(/[?#]/)[0];
+  if (!/\/index\.html$/.test(path) || /\/games\//.test(path)) return;
+  var home = ref.split(/[?#]/)[0];
+  var b = document.createElement('a');
+  b.href = home; b.textContent = '🏠 首页'; b.title = '返回游戏首页';
+  b.setAttribute('aria-label', '返回游戏首页');
+  b.style.cssText = 'position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:99999;' +
+    'padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.92);color:#431407;font:bold 14px/1 sans-serif;' +
+    'text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.25);opacity:.85;transition:opacity .15s';
+  b.addEventListener('mouseenter', function () { b.style.opacity = '1'; });
+  b.addEventListener('mouseleave', function () { b.style.opacity = '.85'; });
+  b.addEventListener('click', function (e) {
+    e.preventDefault();
+    if (history.length > 1) history.back(); else location.href = home;
+  });
+  document.body.appendChild(b);
+})();
+</script>
 </body>
 </html>

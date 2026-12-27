@@ -1,0 +1,103 @@
+{
+  "levelId": 19,
+  "title": "湖底回廊",
+  "chapter": 5,
+  "gridSize": {
+    "cols": 10,
+    "rows": 7
+  },
+  "emitters": [
+    {
+      "x": 0,
+      "y": 6,
+      "angle": 270,
+      "color": 6
+    }
+  ],
+  "targets": [
+    {
+      "x": 8,
+      "y": 0,
+      "requiredColor": 6
+    },
+    {
+      "x": 4,
+      "y": 6,
+      "requiredColor": 2
+    }
+  ],
+  "walls": [
+    {
+      "x": 1,
+      "y": 4
+    },
+    {
+      "x": 2,
+      "y": 4
+    },
+    {
+      "x": 6,
+      "y": 1
+    },
+    {
+      "x": 6,
+      "y": 4
+    },
+    {
+      "x": 9,
+      "y": 2
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 2
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "color": 2
+    }
+  ],
+  "starParts": 4,
+  "newColorMoment": [
+    2
+  ],
+  "hints": [
+    {
+      "type": "highlightInventory",
+      "item": "mirror"
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 0,
+      "y": 2,
+      "angle": 135
+    },
+    {
+      "type": "splitter",
+      "x": 4,
+      "y": 2,
+      "angle": 0
+    },
+    {
+      "type": "mirror",
+      "x": 8,
+      "y": 2,
+      "angle": 135
+    },
+    {
+      "type": "filter",
+      "x": 4,
+      "y": 4,
+      "angle": 90,
+      "color": 2
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "levelId": 22,
+  "title": "反弹长廊",
+  "chapter": 6,
+  "gridSize": {
+    "cols": 10,
+    "rows": 7
+  },
+  "emitters": [
+    {
+      "x": 0,
+      "y": 6,
+      "angle": 270,
+      "color": 7
+    }
+  ],
+  "targets": [
+    {
+      "x": 9,
+      "y": 4,
+      "requiredColor": 5
+    },
+    {
+      "x": 6,
+      "y": 6,
+      "requiredColor": 3
+    }
+  ],
+  "walls": [
+    {
+      "x": 4,
+      "y": 2
+    },
+    {
+      "x": 5,
+      "y": 3
+    },
+    {
+      "x": 7,
+      "y": 5
+    },
+    {
+      "x": 2,
+      "y": 4
+    },
+    {
+      "x": 8,
+      "y": 2
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 3
+    },
+    {
+      "type": "splitter",
+      "count": 1
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "color": 5
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "color": 3
+    }
+  ],
+  "starParts": 6,
+  "newColorMoment": [
+    3,
+    5
+  ],
+  "hints": [
+    {
+      "type": "highlightInventory",
+      "item": "mirror"
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 0,
+      "y": 2,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 3,
+      "y": 2,
+      "angle": 45
+    },
+    {
+      "type": "mirror",
+      "x": 3,
+      "y": 4,
+      "angle": 45
+    },
+    {
+      "type": "splitter",
+      "x": 6,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "type": "filter",
+      "x": 8,
+      "y": 4,
+      "angle": 0,
+      "color": 5
+    },
+    {
+      "type": "filter",
+      "x": 6,
+      "y": 5,
+      "angle": 90,
+      "color": 3
+    }
+  ]
+}

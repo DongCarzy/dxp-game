@@ -1,0 +1,152 @@
+{
+  "levelId": 24,
+  "title": "星云之巅",
+  "chapter": 6,
+  "gridSize": {
+    "cols": 10,
+    "rows": 7
+  },
+  "emitters": [
+    {
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "color": 7
+    },
+    {
+      "x": 0,
+      "y": 6,
+      "angle": 0,
+      "color": 1
+    },
+    {
+      "x": 6,
+      "y": 6,
+      "angle": 270,
+      "color": 4
+    }
+  ],
+  "targets": [
+    {
+      "x": 9,
+      "y": 0,
+      "requiredColor": 2
+    },
+    {
+      "x": 9,
+      "y": 2,
+      "requiredColor": 1
+    },
+    {
+      "x": 6,
+      "y": 4,
+      "requiredColor": 5
+    },
+    {
+      "x": 3,
+      "y": 6,
+      "requiredColor": 3
+    }
+  ],
+  "walls": [
+    {
+      "x": 2,
+      "y": 6
+    },
+    {
+      "x": 7,
+      "y": 1
+    },
+    {
+      "x": 5,
+      "y": 5
+    },
+    {
+      "x": 8,
+      "y": 3
+    }
+  ],
+  "inventory": [
+    {
+      "type": "splitter",
+      "count": 2
+    },
+    {
+      "type": "mirror",
+      "count": 2
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "color": 2
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "color": 1
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "color": 3
+    }
+  ],
+  "starParts": 7,
+  "newColorMoment": [
+    3,
+    5
+  ],
+  "hints": [
+    {
+      "type": "highlightInventory",
+      "item": "splitter"
+    }
+  ],
+  "solution": [
+    {
+      "type": "splitter",
+      "x": 3,
+      "y": 0,
+      "angle": 0
+    },
+    {
+      "type": "filter",
+      "x": 6,
+      "y": 0,
+      "angle": 0,
+      "color": 2
+    },
+    {
+      "type": "splitter",
+      "x": 3,
+      "y": 4,
+      "angle": 0
+    },
+    {
+      "type": "filter",
+      "x": 3,
+      "y": 5,
+      "angle": 90,
+      "color": 3
+    },
+    {
+      "type": "filter",
+      "x": 5,
+      "y": 4,
+      "angle": 0,
+      "color": 1
+    },
+    {
+      "type": "mirror",
+      "x": 1,
+      "y": 6,
+      "angle": 135
+    },
+    {
+      "type": "mirror",
+      "x": 1,
+      "y": 2,
+      "angle": 135
+    }
+  ]
+}

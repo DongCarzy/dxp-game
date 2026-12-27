@@ -1,0 +1,120 @@
+{
+  "levelId": 21,
+  "title": "暗巷三色",
+  "chapter": 6,
+  "gridSize": {
+    "cols": 10,
+    "rows": 7
+  },
+  "emitters": [
+    {
+      "x": 0,
+      "y": 6,
+      "angle": 270,
+      "color": 3
+    }
+  ],
+  "targets": [
+    {
+      "x": 9,
+      "y": 1,
+      "requiredColor": 1
+    },
+    {
+      "x": 9,
+      "y": 3,
+      "requiredColor": 2
+    },
+    {
+      "x": 9,
+      "y": 5,
+      "requiredColor": 3
+    }
+  ],
+  "walls": [
+    {
+      "x": 2,
+      "y": 2
+    },
+    {
+      "x": 2,
+      "y": 3
+    },
+    {
+      "x": 8,
+      "y": 0
+    },
+    {
+      "x": 7,
+      "y": 2
+    }
+  ],
+  "inventory": [
+    {
+      "type": "mirror",
+      "count": 2
+    },
+    {
+      "type": "splitter",
+      "count": 2
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "color": 1
+    },
+    {
+      "type": "filter",
+      "count": 1,
+      "color": 2
+    }
+  ],
+  "starParts": 6,
+  "newColorMoment": [],
+  "hints": [
+    {
+      "type": "highlightInventory",
+      "item": "splitter"
+    }
+  ],
+  "solution": [
+    {
+      "type": "mirror",
+      "x": 0,
+      "y": 1,
+      "angle": 135
+    },
+    {
+      "type": "splitter",
+      "x": 5,
+      "y": 1,
+      "angle": 0
+    },
+    {
+      "type": "splitter",
+      "x": 5,
+      "y": 3,
+      "angle": 0
+    },
+    {
+      "type": "mirror",
+      "x": 5,
+      "y": 5,
+      "angle": 45
+    },
+    {
+      "type": "filter",
+      "x": 7,
+      "y": 1,
+      "angle": 0,
+      "color": 1
+    },
+    {
+      "type": "filter",
+      "x": 7,
+      "y": 3,
+      "angle": 0,
+      "color": 2
+    }
+  ]
+}
